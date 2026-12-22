@@ -227,7 +227,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [bootComplete, activeScreen, previewState, inspectingId, thermalControlKilnId]);
+  }, [bootComplete, activeScreen, previewState, inspectingId, thermalControlKilnId, gameOverReason]);
 
   const handleEnterPreview = useCallback(() => {
     setInspectingId(null);

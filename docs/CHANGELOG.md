@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0] - Phase 2: Main Menu and Navigation
+
+### Implemented
+- Added smooth `BootScene` to `MainMenuScene` transition (~2s auto-advance or Enter/Space/Click skip).
+- Implemented `MainMenuScene` with cached twilight Japanese garden (`GardenBackground`), flickering stone lanterns (`LanternRenderer`), handcrafted bonsai tree (`BonsaiRenderer`), and pooled ambient particles (`ParticleSystem`).
+- Added original SVG `EmblemIcon` and asymmetric `MainMenu` with `PLAY GAME`, disabled `CONTINUE`, `HOW TO PLAY`, `SETTINGS`, and `CREDITS`.
+- Implemented `LevelSelection` with Level 1 details modal and locked Level 2 card.
+- Implemented 7-section `HowToPlay` manual with filament symbols, 6-zone temperature gauge, and planned controls.
+- Implemented `SettingsPanel` with Display (Fullscreen API, Particles, Reduced Motion, Ambient Animations) and Audio session preferences.
+- Implemented `Credits` screen and full keyboard/mouse navigation.
+
 ## [0.1.0] - Phase 1: Project Initialization and Game Architecture
 
 ### Implemented

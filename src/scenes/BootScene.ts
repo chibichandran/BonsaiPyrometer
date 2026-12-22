@@ -29,19 +29,49 @@ export class BootScene extends BaseScene {
   private elapsed = 0;
   private petals: BlossomPetal[] = [];
   private readonly isReducedMotion: () => boolean;
+  private readonly onComplete: () => void;
+  private transitioning = false;
+  private fadeOutElapsed = 0;
+  private readonly bootDuration = 2.0;
+  private readonly fadeOutDuration = 0.4;
 
-  constructor(isReducedMotion: () => boolean) {
+  constructor(isReducedMotion: () => boolean, onComplete: () => void) {
     super();
     this.isReducedMotion = isReducedMotion;
+    this.onComplete = onComplete;
   }
 
   public override enter(): void {
     this.elapsed = 0;
+    this.transitioning = false;
+    this.fadeOutElapsed = 0;
     this.petals = this.createPetals(14);
+  }
+
+  public triggerSkip(): void {
+    if (this.transitioning || this.elapsed < 0.25) {
+      return;
+    }
+    this.transitioning = true;
+    this.fadeOutElapsed = 0;
   }
 
   public override update(dt: number): void {
     this.elapsed += dt;
+
+    if (!this.transitioning && this.elapsed >= this.bootDuration) {
+      this.transitioning = true;
+      this.fadeOutElapsed = 0;
+    }
+
+    if (this.transitioning) {
+      const duration = this.isReducedMotion() ? 0.05 : this.fadeOutDuration;
+      this.fadeOutElapsed += dt;
+      if (this.fadeOutElapsed >= duration) {
+        this.onComplete();
+        return;
+      }
+    }
 
     if (this.isReducedMotion()) {
       return;
@@ -66,7 +96,11 @@ export class BootScene extends BaseScene {
 
   public override render(ctx: CanvasRenderingContext2D): void {
     const reduced = this.isReducedMotion();
-    const fadeProgress = reduced ? 1 : Math.min(1, this.elapsed / 1.1);
+    const fadeIn = reduced ? 1 : Math.min(1, this.elapsed / 0.8);
+    const fadeOut = this.transitioning
+      ? Math.max(0, 1 - this.fadeOutElapsed / (reduced ? 0.05 : this.fadeOutDuration))
+      : 1;
+    const fadeProgress = fadeIn * fadeOut;
 
     this.drawBackground(ctx);
     this.drawMountains(ctx);

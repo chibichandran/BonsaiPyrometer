@@ -12,7 +12,8 @@ export class GameEngine {
   private readonly sceneManager: SceneManager;
   private readonly loop: GameLoop;
   private status: EngineStatus = 'idle';
-  private reducedMotion = false;
+  private osReducedMotion = false;
+  private userReducedMotion: boolean | null = null;
   private motionQuery: MediaQueryList | null = null;
 
   constructor(canvas: HTMLCanvasElement, container: HTMLElement) {
@@ -57,7 +58,11 @@ export class GameEngine {
   }
 
   public isReducedMotion(): boolean {
-    return this.reducedMotion;
+    return this.userReducedMotion ?? this.osReducedMotion;
+  }
+
+  public setUserReducedMotion(override: boolean | null): void {
+    this.userReducedMotion = override;
   }
 
   public screenToCanvas(clientX: number, clientY: number): Point2D {
@@ -68,7 +73,7 @@ export class GameEngine {
     return {
       status: this.status,
       currentScene: this.sceneManager.getCurrentSceneId(),
-      reducedMotion: this.reducedMotion,
+      reducedMotion: this.isReducedMotion(),
     };
   }
 
@@ -102,12 +107,12 @@ export class GameEngine {
       return;
     }
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.reducedMotion = this.motionQuery.matches;
+    this.osReducedMotion = this.motionQuery.matches;
     this.motionQuery.addEventListener('change', this.handleMotionChange);
   }
 
   private readonly handleMotionChange = (event: MediaQueryListEvent): void => {
-    this.reducedMotion = event.matches;
+    this.osReducedMotion = event.matches;
   };
 
   private readonly handleVisibilityChange = (): void => {

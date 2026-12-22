@@ -2,7 +2,7 @@
 
 A browser-based 2D logic, puzzle, and strategy game set inside miniature bonsai terraces.
 
-**Current Phase:** Phase 1 — Project Initialization and Game Architecture (`v0.1.0`)
+**Current Phase:** Phase 2 — Main Menu and Navigation (`v0.2.0`)
 
 ## Game Description
 
@@ -62,11 +62,16 @@ BonsaiPyrometer/
   docs/             # Game design, roadmap, and changelog
 ```
 
-## Current Implemented Features (Phase 1)
+## Current Implemented Features (Phase 1 & Phase 2)
 
 - Strict TypeScript + React + Vite + ESLint project setup
 - Reusable HTML5 Canvas 2D engine (`GameEngine`, `CanvasManager`, `GameLoop`, `SceneManager`)
 - Fixed 1/60s simulation timestep with tab-switch delta clamping
 - Responsive 16:9 scaling (1280 × 720 logical resolution) with high-DPI support
-- Screen-to-canvas coordinate conversion
-- `BaseScene` and `BootScene` with procedural bonsai silhouette, layered mountains, antique brass accents, glowing kiln emblem, falling cherry blossom petals, and `prefers-reduced-motion` support
+- `BootScene` with ~2s entrance, safe skip (Enter/Space/Click), and smooth transition to `MainMenuScene`
+- `MainMenuScene` featuring a cached twilight Japanese bonsai garden, stone lanterns, distant kiln, handcrafted bonsai tree, and pooled ambient particles (cherry blossoms, kiln embers, fireflies)
+- Full keyboard- and mouse-accessible Main Menu (`PLAY GAME`, disabled `CONTINUE`, `HOW TO PLAY`, `SETTINGS`, `CREDITS`)
+- `LevelSelection` with Level 1 preview modal and locked Level 2 card
+- `HowToPlay` 7-section field manual with filament symbols, 6-zone temperature gauge, and planned controls
+- `SettingsPanel` with Display (Fullscreen API, Particles, Reduced Motion, Ambient Animations) and Audio preference controls
+- `Credits` screen

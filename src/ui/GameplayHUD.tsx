@@ -1,4 +1,5 @@
 import { LEVEL1_PREVIEW_HUD } from '@/config/level1Config';
+import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import type { KilnThermalSnapshot, SensorSnapshot } from '@/thermal/ThermalTypes';
 
@@ -9,6 +10,7 @@ interface GameplayHUDProps {
   kilnA: KilnThermalSnapshot;
   kilnB: KilnThermalSnapshot;
   sensor: SensorSnapshot;
+  filamentHud: FilamentHudSnapshot;
 }
 
 export function GameplayHUD({
@@ -18,9 +20,13 @@ export function GameplayHUD({
   kilnA,
   kilnB,
   sensor,
+  filamentHud,
 }: GameplayHUDProps) {
   const formatTrend = (rate: number) =>
     `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}°C/s`;
+
+  const formatEffect = (mode: string, rem: number) =>
+    mode === 'IDLE' ? 'Idle' : `${mode} (${rem.toFixed(1)}s)`;
 
   return (
     <div className="hud-overlay" aria-label="Environment Preview HUD">
@@ -34,7 +40,7 @@ export function GameplayHUD({
         <div className="hud-top-center">
           <div className="hud-panel hud-kiln-pill">
             <span className="hud-eyebrow">
-              KILN A • {kilnA.zone.icon} {kilnA.zone.label}
+              KILN A • {formatEffect(filamentHud.kilnAEffect.mode, filamentHud.kilnAEffect.remainingSeconds)}
             </span>
             <strong className="hud-temp" style={{ color: kilnA.zone.color }}>
               {kilnA.temperature.toFixed(1)}°C ({formatTrend(kilnA.temperatureRate)})
@@ -43,17 +49,23 @@ export function GameplayHUD({
 
           <div className="hud-panel hud-kiln-pill">
             <span className="hud-eyebrow">
-              PYROMETER • {sensor.isLive ? 'LIVE' : sensor.isHold ? 'HOLD' : 'IDLE'}
+              {filamentHud.sourceNodeId
+                ? `SELECTED: ${filamentHud.sourceNodeId} (${filamentHud.sourceColor?.toUpperCase()})`
+                : `PYROMETER • ${sensor.isLive ? 'LIVE' : sensor.isHold ? 'HOLD' : 'IDLE'}`}
             </span>
             <strong className="hud-value">
               {sensor.temperature !== null ? `${sensor.temperature.toFixed(1)}°C` : '--°C'} •{' '}
-              {pyrometerHud.targetName}
+              Matches: {filamentHud.stats.successfulMatches} (
+              {filamentHud.stats.accuracyPercent !== null
+                ? `${filamentHud.stats.accuracyPercent}%`
+                : '--'}
+              )
             </strong>
           </div>
 
           <div className="hud-panel hud-kiln-pill">
             <span className="hud-eyebrow">
-              KILN B • {kilnB.zone.icon} {kilnB.zone.label}
+              KILN B • {formatEffect(filamentHud.kilnBEffect.mode, filamentHud.kilnBEffect.remainingSeconds)}
             </span>
             <strong className="hud-temp" style={{ color: kilnB.zone.color }}>
               {kilnB.temperature.toFixed(1)}°C ({formatTrend(kilnB.temperatureRate)})
@@ -83,19 +95,19 @@ export function GameplayHUD({
       <footer className="hud-bottom-bar">
         <div className="hud-legend">
           <span className="hud-legend-item">
-            <span className="hud-dot hud-dot--red" aria-hidden="true" /> ▲ Heat
+            <span className="hud-dot hud-dot--red" aria-hidden="true" /> Heat
           </span>
           <span className="hud-legend-item">
-            <span className="hud-dot hud-dot--blue" aria-hidden="true" /> ❄ Cool
+            <span className="hud-dot hud-dot--blue" aria-hidden="true" /> Cool
           </span>
           <span className="hud-legend-item">
-            <span className="hud-dot hud-dot--yellow" aria-hidden="true" /> ◆ Stabilize
+            <span className="hud-dot hud-dot--yellow" aria-hidden="true" /> Stabilize
           </span>
         </div>
 
         <div className="hud-context-pill" aria-live="polite">
           {pyrometerHud.precisionMode ? '[PRECISION] ' : ''}
-          {contextText}
+          {filamentHud.feedbackMessage ?? contextText}
         </div>
 
         <div className="hud-status-counters">
@@ -107,7 +119,7 @@ export function GameplayHUD({
         </div>
 
         <div className="hud-preview-badge">
-          Thermal Simulation • Esc / P Pause
+          Filament Matching • Esc / P Pause
         </div>
       </footer>
     </div>

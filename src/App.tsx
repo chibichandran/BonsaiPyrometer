@@ -17,10 +17,11 @@ import { ObjectInspectionPanel } from '@/ui/ObjectInspectionPanel';
 import { ThermalControlPanel } from '@/ui/ThermalControlPanel';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
+import { FilamentEngine } from '@/filaments/FilamentEngine';
+import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import type {
   KilnThermalSnapshot,
   SensorSnapshot,
-  ThermalCommand,
 } from '@/thermal/ThermalTypes';
 
 type PreviewState = 'none' | 'active' | 'paused' | 'settings';
@@ -61,6 +62,9 @@ export function App() {
       sensor: init.getSensorSnapshot(),
     };
   });
+  const [filamentHud, setFilamentHud] = useState<FilamentHudSnapshot>(() =>
+    new FilamentEngine().getHudSnapshot(),
+  );
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const settingsRef = useRef<GameSettings>(DEFAULT_SETTINGS);
 
@@ -130,6 +134,7 @@ export function App() {
         onPyrometerHudChange: (status) => setPyrometerHud(status),
         onThermalHudChange: (kilnA, kilnB, sensor) =>
           setThermalHud({ kilnA, kilnB, sensor }),
+        onFilamentHudChange: (status) => setFilamentHud(status),
       },
     );
     terraceSceneRef.current = terraceScene;
@@ -234,13 +239,6 @@ export function App() {
     terraceSceneRef.current?.setInspectingId(null);
   }, []);
 
-  const handleThermalCommand = useCallback(
-    (kilnId: string, cmd: ThermalCommand) => {
-      terraceSceneRef.current?.applyThermalCommand(kilnId, cmd);
-    },
-    [],
-  );
-
   const handleApplySettings = useCallback(
     async (next: GameSettings) => {
       setSettings(next);
@@ -331,6 +329,7 @@ export function App() {
               kilnA={thermalHud.kilnA}
               kilnB={thermalHud.kilnB}
               sensor={thermalHud.sensor}
+              filamentHud={filamentHud}
               contextText={
                 inspectionInfo
                   ? `Inspecting: ${inspectionInfo.title}`
@@ -352,7 +351,11 @@ export function App() {
                   ? (terraceSceneRef.current?.getKilnHistory(thermalControlKilnId) ?? [])
                   : []
               }
-              onCommand={handleThermalCommand}
+              effect={
+                thermalControlKilnId
+                  ? (terraceSceneRef.current?.getKilnEffect(thermalControlKilnId) ?? null)
+                  : null
+              }
               onClose={() => setThermalControlKilnId(null)}
             />
             {previewState === 'paused' && (

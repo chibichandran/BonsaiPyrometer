@@ -1,5 +1,6 @@
 import type { LevelEnvironmentDefinition } from './EnvironmentTypes';
 import type { KilnThermalSnapshot, SensorSnapshot } from '@/thermal/ThermalTypes';
+import type { FilamentNodeRuntime } from '@/filaments/FilamentTypes';
 import { SunriseSkyRenderer } from '@/rendering/SunriseSkyRenderer';
 import { MountainRenderer } from '@/rendering/MountainRenderer';
 import { TerraceRenderer } from '@/rendering/TerraceRenderer';
@@ -44,6 +45,8 @@ export class EnvironmentRenderer {
     showDebug: boolean,
     kilnSnapshots: Record<string, KilnThermalSnapshot | null> = {},
     sensorSnapshot: SensorSnapshot | null = null,
+    filamentRuntime: readonly FilamentNodeRuntime[] = [],
+    sourceNodeId: string | null = null,
   ): void {
     // Layer 1: Sky
     this.sky.render(ctx, elapsed, animate);
@@ -65,7 +68,14 @@ export class EnvironmentRenderer {
       );
     }
     this.pyrometer.render(ctx, env.pyrometer, sensorSnapshot, elapsed, animate);
-    this.filaments.render(ctx, env.filamentNodes, elapsed, animate);
+    this.filaments.render(
+      ctx,
+      env.filamentNodes,
+      filamentRuntime,
+      sourceNodeId,
+      elapsed,
+      animate,
+    );
     this.supply.render(ctx, env.supply);
     this.chutes.render(ctx, env.chutes);
     // Layer 6: Foreground Particles

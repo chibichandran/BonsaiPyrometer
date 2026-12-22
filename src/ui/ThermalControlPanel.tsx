@@ -1,40 +1,34 @@
-import { useState } from 'react';
 import type {
   KilnThermalSnapshot,
-  PowerLevel,
   TemperatureSample,
-  ThermalCommand,
 } from '@/thermal/ThermalTypes';
+import type { KilnEffectState } from '@/filaments/FilamentTypes';
 import { Modal } from './components/Modal';
 import { TemperatureGraph } from './TemperatureGraph';
 
 interface ThermalControlPanelProps {
   kiln: KilnThermalSnapshot | null;
   history: readonly TemperatureSample[];
-  onCommand: (kilnId: string, cmd: ThermalCommand) => void;
+  effect: KilnEffectState | null;
   onClose: () => void;
 }
-
-const POWER_LEVELS: PowerLevel[] = [25, 50, 75, 100];
 
 export function ThermalControlPanel({
   kiln,
   history,
-  onCommand,
+  effect,
   onClose,
 }: ThermalControlPanelProps) {
-  const [power, setPower] = useState<PowerLevel>(kiln?.selectedPower ?? 50);
-
   return (
     <Modal
       isOpen={kiln !== null}
-      title={kiln ? `${kiln.name.toUpperCase()} — THERMAL CONTROL` : ''}
+      title={kiln ? `${kiln.name.toUpperCase()} — THERMAL MONITOR` : ''}
       onClose={onClose}
     >
       {kiln && (
         <div className="thermal-panel">
           <p className="thermal-preview-badge">
-            Thermal Preview Controls • Target Range: 600–750°C
+            Use matching filaments to regulate this kiln. • Target: 600–750°C
           </p>
 
           <div className="thermal-readout-grid">
@@ -56,9 +50,11 @@ export function ThermalControlPanel({
               </strong>
             </div>
             <div className="thermal-stat">
-              <span>Thermal Zone</span>
-              <strong style={{ color: kiln.zone.color }}>
-                {kiln.zone.icon} {kiln.zone.label}
+              <span>Active Effect</span>
+              <strong>
+                {effect && effect.mode !== 'IDLE'
+                  ? `${effect.mode} (${effect.remainingSeconds.toFixed(1)}s)`
+                  : 'IDLE'}
               </strong>
             </div>
           </div>
@@ -71,43 +67,13 @@ export function ThermalControlPanel({
 
           <TemperatureGraph samples={history} />
 
-          <div className="thermal-power-row">
-            <span>Power:</span>
-            {POWER_LEVELS.map((lvl) => (
-              <button
-                key={lvl}
-                type="button"
-                className={`brass-btn ${
-                  power === lvl ? '' : 'brass-btn--secondary'
-                }`}
-                onClick={() => setPower(lvl)}
-              >
-                {lvl}%
-              </button>
-            ))}
+          <div className="thermal-preview-badge">
+            Red: Heat (10s) • Blue: Cool (6s) • Yellow: Stabilize 675°C (15s)
           </div>
 
-          <div className="thermal-actions-row">
-            <button
-              type="button"
-              className="brass-btn"
-              onClick={() => onCommand(kiln.id, { type: 'HEAT', power })}
-            >
-              HEAT ({power}%)
-            </button>
-            <button
-              type="button"
-              className="brass-btn"
-              onClick={() => onCommand(kiln.id, { type: 'COOL', power })}
-            >
-              COOL ({power}%)
-            </button>
-            <button
-              type="button"
-              className="brass-btn brass-btn--secondary"
-              onClick={() => onCommand(kiln.id, { type: 'STOP' })}
-            >
-              STOP
+          <div className="modal-footer-actions">
+            <button type="button" className="brass-btn" onClick={onClose}>
+              Close (Esc)
             </button>
           </div>
         </div>

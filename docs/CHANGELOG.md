@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.0] - Phase 7: Color-Based Filament Matching System
+
+### Implemented
+- Added `FilamentEngine`, `FilamentConfig`, `FilamentTypes`, and `StabilizationController` (bounded proportional feedback around `675°C`).
+- Upgraded `FilamentRenderer` with custom Canvas symbols, selection rings, and radial cooldown arcs, plus `FilamentConnectionRenderer`.
+- Integrated two-step filament matching (`E` while docked) into `SilentTerraceScene`, `GameplayHUD`, and `ThermalControlPanel` (monitoring-only).
+- Added Phase 7 Vitest suite (`src/tests/phase7.test.ts`) and `docs/FILAMENT_MATCHING.md`.
+
 ## [0.6.0] - Phase 6: Real-Time Kiln Temperature Simulation
 
 ### Implemented

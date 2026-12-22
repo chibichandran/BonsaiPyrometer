@@ -20,6 +20,7 @@ import { GameOverModal } from '@/ui/GameOverModal';
 import { VictoryModal } from '@/ui/VictoryModal';
 import type { Level1ScoreBreakdown } from '@/progression/ScoringSystem';
 import { loadFromStorage, saveToStorage } from '@/storage/SaveManager';
+import { AudioEngine } from '@/audio/AudioEngine';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
@@ -38,6 +39,7 @@ export function App() {
   const engineRef = useRef<GameEngine | null>(null);
   const bootSceneRef = useRef<BootScene | null>(null);
   const terraceSceneRef = useRef<SilentTerraceScene | null>(null);
+  const audioRef = useRef<AudioEngine>(new AudioEngine());
 
   const [bootComplete, setBootComplete] = useState(false);
   const [activeScreen, setActiveScreen] = useState<MenuScreen>('main');
@@ -90,6 +92,12 @@ export function App() {
     engineRef.current?.setUserReducedMotion(
       settings.display.reducedMotion ? true : null,
     );
+    audioRef.current.setVolumes({
+      master: settings.audio.masterVolume / 100,
+      music: settings.audio.musicVolume / 100,
+      sfx: settings.audio.sfxVolume / 100,
+      muted: settings.audio.muted,
+    });
   }, [settings]);
 
   // Sync InputManager context with UI state
@@ -357,6 +365,8 @@ export function App() {
               {activeScreen === 'main' && (
                 <MainMenu
                   onNavigate={setActiveScreen}
+                  hasSavedGame={level2Unlocked}
+                  onContinue={handleEnterLevel2}
                   animateEmblem={animateUi}
                 />
               )}

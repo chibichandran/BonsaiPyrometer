@@ -6,10 +6,17 @@ import { MenuButton } from './components/MenuButton';
 
 interface MainMenuProps {
   onNavigate: (screen: MenuScreen) => void;
+  onContinue?: () => void;
+  hasSavedGame?: boolean;
   animateEmblem: boolean;
 }
 
-export function MainMenu({ onNavigate, animateEmblem }: MainMenuProps) {
+export function MainMenu({
+  onNavigate,
+  onContinue,
+  hasSavedGame = false,
+  animateEmblem,
+}: MainMenuProps) {
   const navRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -75,9 +82,18 @@ export function MainMenu({ onNavigate, animateEmblem }: MainMenuProps) {
           <MenuButton
             label="CONTINUE"
             icon="◇"
-            disabled
-            subtext="No saved game available."
-            title="No saved game available."
+            disabled={!hasSavedGame}
+            subtext={
+              hasSavedGame
+                ? 'Resume unlocked terrace.'
+                : 'No saved game available.'
+            }
+            title={
+              hasSavedGame
+                ? 'Resume unlocked terrace.'
+                : 'No saved game available.'
+            }
+            onClick={() => hasSavedGame && onContinue?.()}
           />
           <MenuButton
             label="HOW TO PLAY"

@@ -1,4 +1,5 @@
 import type { LevelEnvironmentDefinition } from './EnvironmentTypes';
+import type { KilnThermalSnapshot, SensorSnapshot } from '@/thermal/ThermalTypes';
 import { SunriseSkyRenderer } from '@/rendering/SunriseSkyRenderer';
 import { MountainRenderer } from '@/rendering/MountainRenderer';
 import { TerraceRenderer } from '@/rendering/TerraceRenderer';
@@ -41,6 +42,8 @@ export class EnvironmentRenderer {
     animate: boolean,
     particlesEnabled: boolean,
     showDebug: boolean,
+    kilnSnapshots: Record<string, KilnThermalSnapshot | null> = {},
+    sensorSnapshot: SensorSnapshot | null = null,
   ): void {
     // Layer 1: Sky
     this.sky.render(ctx, elapsed, animate);
@@ -53,9 +56,15 @@ export class EnvironmentRenderer {
       this.bonsais.render(ctx, b, elapsed, animate);
     }
     for (const k of env.kilns) {
-      this.kiln.render(ctx, k, elapsed, animate);
+      this.kiln.render(
+        ctx,
+        k,
+        kilnSnapshots[k.id] ?? null,
+        elapsed,
+        animate,
+      );
     }
-    this.pyrometer.render(ctx, env.pyrometer, elapsed, animate);
+    this.pyrometer.render(ctx, env.pyrometer, sensorSnapshot, elapsed, animate);
     this.filaments.render(ctx, env.filamentNodes, elapsed, animate);
     this.supply.render(ctx, env.supply);
     this.chutes.render(ctx, env.chutes);

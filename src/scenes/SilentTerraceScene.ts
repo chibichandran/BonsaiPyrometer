@@ -8,6 +8,13 @@ import { buildSilentTerraceRegistry } from '@/interaction/InteractionRegistry';
 import { InteractionManager } from '@/interaction/InteractionManager';
 import { PyrometerController } from '@/pyrometer/PyrometerController';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
+import { ThermalEngine } from '@/thermal/ThermalEngine';
+import type {
+  KilnThermalSnapshot,
+  SensorSnapshot,
+  TemperatureSample,
+  ThermalCommand,
+} from '@/thermal/ThermalTypes';
 import { InteractionHighlightRenderer } from '@/rendering/InteractionHighlightRenderer';
 import { TargetCursorRenderer } from '@/rendering/TargetCursorRenderer';
 import { CopperCableRenderer } from '@/rendering/CopperCableRenderer';
@@ -21,8 +28,14 @@ import type { DisplaySettings } from '@/types/settings';
 export interface TerraceCallbacks {
   getInputSnapshot: () => InputSnapshot;
   onInspectRequest: (objectId: string) => void;
+  onThermalControlRequest: (kilnId: string) => void;
   onContextTextChange: (text: string) => void;
   onPyrometerHudChange: (status: PyrometerHudStatus) => void;
+  onThermalHudChange: (
+    kilnA: KilnThermalSnapshot,
+    kilnB: KilnThermalSnapshot,
+    sensor: SensorSnapshot,
+  ) => void;
 }
 
 /**
@@ -42,11 +55,13 @@ export class SilentTerraceScene extends BaseScene {
 
   private readonly interaction: InteractionManager;
   private readonly pyrometer: PyrometerController;
+  private readonly thermal = new ThermalEngine();
   private readonly isReducedMotion: () => boolean;
   private readonly getDisplaySettings: () => DisplaySettings;
   private readonly callbacks: TerraceCallbacks;
 
   private elapsed = 0;
+  private hudSyncTimer = 0;
   private showDebug = false;
   private lastContextText = '';
   private lastHudKey = '';
@@ -73,15 +88,32 @@ export class SilentTerraceScene extends BaseScene {
 
   public override enter(): void {
     this.elapsed = 0;
+    this.hudSyncTimer = 0;
     this.interaction.resetSession();
     this.pyrometer.reset();
+    this.thermal.reset();
     this.emitContextText('WASD / Click to move • H Home • E Inspect');
     this.emitPyrometerHud(this.pyrometer.getHudStatus());
+    this.emitThermalHud();
   }
 
   public override exit(): void {
     this.interaction.resetSession();
     this.pyrometer.reset();
+    this.thermal.reset();
+  }
+
+  public applyThermalCommand(kilnId: string, cmd: ThermalCommand): void {
+    this.thermal.applyCommand(kilnId, cmd);
+    this.emitThermalHud();
+  }
+
+  public getKilnSnapshot(kilnId: string): KilnThermalSnapshot | null {
+    return this.thermal.getKilnSnapshot(kilnId);
+  }
+
+  public getKilnHistory(kilnId: string): readonly TemperatureSample[] {
+    return this.thermal.getKilnHistory(kilnId);
   }
 
   public setInspectingId(id: string | null): void {
@@ -106,7 +138,15 @@ export class SilentTerraceScene extends BaseScene {
     // Update interaction cursor / selection
     const { inspectRequestedId } = this.interaction.update(dt, input);
     if (inspectRequestedId) {
-      this.callbacks.onInspectRequest(inspectRequestedId);
+      const dockedId = this.pyrometer.getDockedId();
+      if (
+        (inspectRequestedId === 'kiln-a' || inspectRequestedId === 'kiln-b') &&
+        dockedId === inspectRequestedId
+      ) {
+        this.callbacks.onThermalControlRequest(inspectRequestedId);
+      } else {
+        this.callbacks.onInspectRequest(inspectRequestedId);
+      }
     }
 
     // Left-click in gameplay sets pyrometer destination
@@ -141,6 +181,17 @@ export class SilentTerraceScene extends BaseScene {
 
     this.pyrometer.update(dt, input);
 
+    const dockedId = this.pyrometer.getDockedId();
+    const dockedKilnId =
+      dockedId === 'kiln-a' || dockedId === 'kiln-b' ? dockedId : null;
+    this.thermal.update(dt, dockedKilnId);
+
+    this.hudSyncTimer += dt;
+    if (this.hudSyncTimer >= 0.1) {
+      this.hudSyncTimer = 0;
+      this.emitThermalHud();
+    }
+
     this.updateContextText();
     this.emitPyrometerHud(this.pyrometer.getHudStatus());
     this.renderer.update(dt, this.elapsed, animate, settings.particles);
@@ -157,6 +208,11 @@ export class SilentTerraceScene extends BaseScene {
       animate,
       settings.particles,
       this.showDebug,
+      {
+        'kiln-a': this.thermal.getKilnSnapshot('kiln-a'),
+        'kiln-b': this.thermal.getKilnSnapshot('kiln-b'),
+      },
+      this.thermal.getSensorSnapshot(),
     );
 
     const hovered = this.interaction.getHoveredObject();
@@ -224,6 +280,18 @@ export class SilentTerraceScene extends BaseScene {
     if (key !== this.lastHudKey) {
       this.lastHudKey = key;
       this.callbacks.onPyrometerHudChange(status);
+    }
+  }
+
+  private emitThermalHud(): void {
+    const kilnA = this.thermal.getKilnSnapshot('kiln-a');
+    const kilnB = this.thermal.getKilnSnapshot('kiln-b');
+    if (kilnA && kilnB) {
+      this.callbacks.onThermalHudChange(
+        kilnA,
+        kilnB,
+        this.thermal.getSensorSnapshot(),
+      );
     }
   }
 }

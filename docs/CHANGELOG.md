@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0] - Phase 6: Real-Time Kiln Temperature Simulation
+
+### Implemented
+- Added deterministic `ThermalEngine`, `KilnThermalModel`, `ThermalZones`, `ThermalWarnings`, `TemperatureHistory`, and `TemperatureSensor`.
+- Updated `KilnRenderer` (connected chimneys, animated analog gauges, temperature-driven furnace glow) and `PyrometerRenderer` (animated 270° needle, LIVE/HOLD readout).
+- Added `ThermalControlPanel` and `TemperatureGraph` (open via `E` when docked to Kiln A or Kiln B) and live 10 Hz `GameplayHUD` updates.
+- Added Phase 6 Vitest suite (`src/tests/phase6.test.ts`) and `docs/THERMAL_SIMULATION.md`.
+
 ## [0.5.0] - Phase 5: Pyrometer Movement and Interaction
 
 ### Implemented

@@ -7,6 +7,7 @@ import '@/styles/panels.css';
 import '@/styles/transitions.css';
 import '@/styles/hud.css';
 import '@/styles/interaction.css';
+import '@/styles/thermal.css';
 import App from './App';
 
 createRoot(document.getElementById('root')!).render(

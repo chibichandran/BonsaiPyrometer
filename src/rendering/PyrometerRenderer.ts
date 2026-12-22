@@ -1,20 +1,23 @@
 import { LEVEL1_PALETTE } from '@/config/level1Config';
 import type { PyrometerDefinition } from '@/environment/EnvironmentTypes';
+import type { SensorSnapshot } from '@/thermal/ThermalTypes';
 
 /**
  * Renders the central antique brass pyrometer workstation with a 0°C–1000°C
- * thermal dial, colored zones, glowing crystal, and pruning scissor attachment.
+ * thermal dial, animated needle, and live/hold digital readout.
  */
 export class PyrometerRenderer {
   public render(
     ctx: CanvasRenderingContext2D,
     pyrometer: PyrometerDefinition,
+    sensor: SensorSnapshot | null,
     elapsed: number,
     animate: boolean,
   ): void {
     const { x, y } = pyrometer.position;
     const r = pyrometer.dialRadius;
     const pulse = animate ? 0.8 + Math.sin(elapsed * 2.2) * 0.2 : 0.9;
+    const displayTemp = sensor?.temperature ?? pyrometer.previewTemperature;
 
     ctx.save();
 
@@ -51,12 +54,12 @@ export class PyrometerRenderer {
     const startAngle = Math.PI * 0.75;
     const totalSpan = Math.PI * 1.5;
     const zones = [
-      { frac: 0.4, color: '#4A7C9B' }, // Underheated <400
-      { frac: 0.2, color: '#C4A35A' }, // Heating 400-600
-      { frac: 0.15, color: '#6B8E4E' }, // Optimal 600-750
-      { frac: 0.1, color: '#E76F32' }, // Warning 750-850
-      { frac: 0.1, color: '#D14B28' }, // Critical 850-950
-      { frac: 0.05, color: '#B83232' }, // Meltdown 950+
+      { frac: 0.4, color: '#69A7D6' },
+      { frac: 0.2, color: '#E5B85C' },
+      { frac: 0.15, color: '#64B96A' },
+      { frac: 0.1, color: '#F4A340' },
+      { frac: 0.1, color: '#E45535' },
+      { frac: 0.05, color: '#C62828' },
     ];
 
     let current = startAngle;
@@ -85,8 +88,9 @@ export class PyrometerRenderer {
     ctx.closePath();
     ctx.fill();
 
-    // Needle at 25°C
-    const needleAngle = startAngle + totalSpan * (pyrometer.previewTemperature / 1000);
+    // Animated needle (clamped at 1000°C)
+    const clampedTemp = Math.min(1000, Math.max(0, displayTemp));
+    const needleAngle = startAngle + totalSpan * (clampedTemp / 1000);
     ctx.strokeStyle = LEVEL1_PALETTE.warmIvory;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -97,18 +101,12 @@ export class PyrometerRenderer {
     );
     ctx.stroke();
 
-    // Glass reflection
-    ctx.strokeStyle = 'rgba(245, 233, 211, 0.22)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, r - 22, Math.PI * 1.1, Math.PI * 1.45);
-    ctx.stroke();
-
-    // Temperature readout
+    // Digital readout & LIVE/HOLD indicator
     ctx.fillStyle = LEVEL1_PALETTE.warmIvory;
-    ctx.font = '600 13px "Consolas", monospace';
+    ctx.font = '600 12px "Consolas", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText(`${pyrometer.previewTemperature}°C`, x, y + 42);
+    const modeTag = sensor?.isLive ? 'LIVE' : sensor?.isHold ? 'HOLD' : 'IDLE';
+    ctx.fillText(`${displayTemp.toFixed(1)}°C ${modeTag}`, x, y + 40);
 
     ctx.restore();
   }

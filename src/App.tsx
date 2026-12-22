@@ -14,7 +14,14 @@ import { Credits } from '@/ui/Credits';
 import { GameplayHUD } from '@/ui/GameplayHUD';
 import { PreviewPauseMenu } from '@/ui/PreviewPauseMenu';
 import { ObjectInspectionPanel } from '@/ui/ObjectInspectionPanel';
+import { ThermalControlPanel } from '@/ui/ThermalControlPanel';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
+import { ThermalEngine } from '@/thermal/ThermalEngine';
+import type {
+  KilnThermalSnapshot,
+  SensorSnapshot,
+  ThermalCommand,
+} from '@/thermal/ThermalTypes';
 
 type PreviewState = 'none' | 'active' | 'paused' | 'settings';
 
@@ -29,6 +36,7 @@ export function App() {
   const [activeScreen, setActiveScreen] = useState<MenuScreen>('main');
   const [previewState, setPreviewState] = useState<PreviewState>('none');
   const [inspectingId, setInspectingId] = useState<string | null>(null);
+  const [thermalControlKilnId, setThermalControlKilnId] = useState<string | null>(null);
   const [hudContextText, setHudContextText] = useState(
     'WASD / Click to move • H Home • E Inspect',
   );
@@ -40,6 +48,18 @@ export function App() {
     precisionMode: false,
     dockedId: 'central-pyrometer',
     hint: 'Instrument connected • Right-Click to disengage',
+  });
+  const [thermalHud, setThermalHud] = useState<{
+    kilnA: KilnThermalSnapshot;
+    kilnB: KilnThermalSnapshot;
+    sensor: SensorSnapshot;
+  }>(() => {
+    const init = new ThermalEngine();
+    return {
+      kilnA: init.getKilnSnapshot('kiln-a')!,
+      kilnB: init.getKilnSnapshot('kiln-b')!,
+      sensor: init.getSensorSnapshot(),
+    };
   });
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const settingsRef = useRef<GameSettings>(DEFAULT_SETTINGS);
@@ -61,14 +81,14 @@ export function App() {
 
     if (previewState === 'none') {
       engine.setInputContext('menu');
-    } else if (inspectingId !== null) {
+    } else if (inspectingId !== null || thermalControlKilnId !== null) {
       engine.setInputContext('modal');
     } else if (previewState === 'paused' || previewState === 'settings') {
       engine.setInputContext('paused');
     } else {
       engine.setInputContext('gameplay');
     }
-  }, [previewState, inspectingId]);
+  }, [previewState, inspectingId, thermalControlKilnId]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -105,8 +125,11 @@ export function App() {
       {
         getInputSnapshot: () => engine.getInputSnapshot(),
         onInspectRequest: (id) => setInspectingId(id),
+        onThermalControlRequest: (kilnId) => setThermalControlKilnId(kilnId),
         onContextTextChange: (text) => setHudContextText(text),
         onPyrometerHudChange: (status) => setPyrometerHud(status),
+        onThermalHudChange: (kilnA, kilnB, sensor) =>
+          setThermalHud({ kilnA, kilnB, sensor }),
       },
     );
     terraceSceneRef.current = terraceScene;
@@ -158,7 +181,7 @@ export function App() {
         return;
       }
 
-      if (inspectingId !== null) {
+      if (inspectingId !== null || thermalControlKilnId !== null) {
         return;
       }
 
@@ -178,10 +201,11 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [bootComplete, activeScreen, previewState, inspectingId]);
+  }, [bootComplete, activeScreen, previewState, inspectingId, thermalControlKilnId]);
 
   const handleEnterPreview = useCallback(() => {
     setInspectingId(null);
+    setThermalControlKilnId(null);
     engineRef.current?.start('SilentTerraceScene');
     setPreviewState('active');
   }, []);
@@ -198,6 +222,7 @@ export function App() {
 
   const handleExitPreview = useCallback((targetScreen: MenuScreen) => {
     setInspectingId(null);
+    setThermalControlKilnId(null);
     engineRef.current?.resume();
     engineRef.current?.start('MainMenuScene');
     setPreviewState('none');
@@ -208,6 +233,13 @@ export function App() {
     setInspectingId(null);
     terraceSceneRef.current?.setInspectingId(null);
   }, []);
+
+  const handleThermalCommand = useCallback(
+    (kilnId: string, cmd: ThermalCommand) => {
+      terraceSceneRef.current?.applyThermalCommand(kilnId, cmd);
+    },
+    [],
+  );
 
   const handleApplySettings = useCallback(
     async (next: GameSettings) => {
@@ -296,6 +328,9 @@ export function App() {
             <GameplayHUD
               onPause={handlePausePreview}
               pyrometerHud={pyrometerHud}
+              kilnA={thermalHud.kilnA}
+              kilnB={thermalHud.kilnB}
+              sensor={thermalHud.sensor}
               contextText={
                 inspectionInfo
                   ? `Inspecting: ${inspectionInfo.title}`
@@ -305,6 +340,20 @@ export function App() {
             <ObjectInspectionPanel
               info={inspectionInfo}
               onClose={handleCloseInspection}
+            />
+            <ThermalControlPanel
+              kiln={
+                thermalControlKilnId
+                  ? (terraceSceneRef.current?.getKilnSnapshot(thermalControlKilnId) ?? null)
+                  : null
+              }
+              history={
+                thermalControlKilnId
+                  ? (terraceSceneRef.current?.getKilnHistory(thermalControlKilnId) ?? [])
+                  : []
+              }
+              onCommand={handleThermalCommand}
+              onClose={() => setThermalControlKilnId(null)}
             />
             {previewState === 'paused' && (
               <PreviewPauseMenu

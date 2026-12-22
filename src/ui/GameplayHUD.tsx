@@ -1,17 +1,27 @@
 import { LEVEL1_PREVIEW_HUD } from '@/config/level1Config';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
+import type { KilnThermalSnapshot, SensorSnapshot } from '@/thermal/ThermalTypes';
 
 interface GameplayHUDProps {
   onPause: () => void;
   contextText: string;
   pyrometerHud: PyrometerHudStatus;
+  kilnA: KilnThermalSnapshot;
+  kilnB: KilnThermalSnapshot;
+  sensor: SensorSnapshot;
 }
 
 export function GameplayHUD({
   onPause,
   contextText,
   pyrometerHud,
+  kilnA,
+  kilnB,
+  sensor,
 }: GameplayHUDProps) {
+  const formatTrend = (rate: number) =>
+    `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}°C/s`;
+
   return (
     <div className="hud-overlay" aria-label="Environment Preview HUD">
       {/* Top Bar */}
@@ -23,19 +33,31 @@ export function GameplayHUD({
 
         <div className="hud-top-center">
           <div className="hud-panel hud-kiln-pill">
-            <span className="hud-eyebrow">KILN A</span>
-            <strong className="hud-temp">{LEVEL1_PREVIEW_HUD.kilnATemp}°C</strong>
-          </div>
-          <div className="hud-panel hud-kiln-pill">
-            <span className="hud-eyebrow">PYROMETER</span>
-            <strong className="hud-value">
-              {pyrometerHud.rangeStatus.replace('_', ' ')} • {pyrometerHud.targetName}
-              {pyrometerHud.distancePx !== null ? ` (${pyrometerHud.distancePx}px)` : ''}
+            <span className="hud-eyebrow">
+              KILN A • {kilnA.zone.icon} {kilnA.zone.label}
+            </span>
+            <strong className="hud-temp" style={{ color: kilnA.zone.color }}>
+              {kilnA.temperature.toFixed(1)}°C ({formatTrend(kilnA.temperatureRate)})
             </strong>
           </div>
+
           <div className="hud-panel hud-kiln-pill">
-            <span className="hud-eyebrow">KILN B</span>
-            <strong className="hud-temp">{LEVEL1_PREVIEW_HUD.kilnBTemp}°C</strong>
+            <span className="hud-eyebrow">
+              PYROMETER • {sensor.isLive ? 'LIVE' : sensor.isHold ? 'HOLD' : 'IDLE'}
+            </span>
+            <strong className="hud-value">
+              {sensor.temperature !== null ? `${sensor.temperature.toFixed(1)}°C` : '--°C'} •{' '}
+              {pyrometerHud.targetName}
+            </strong>
+          </div>
+
+          <div className="hud-panel hud-kiln-pill">
+            <span className="hud-eyebrow">
+              KILN B • {kilnB.zone.icon} {kilnB.zone.label}
+            </span>
+            <strong className="hud-temp" style={{ color: kilnB.zone.color }}>
+              {kilnB.temperature.toFixed(1)}°C ({formatTrend(kilnB.temperatureRate)})
+            </strong>
           </div>
         </div>
 
@@ -85,7 +107,7 @@ export function GameplayHUD({
         </div>
 
         <div className="hud-preview-badge">
-          Pyrometer Preview • Esc / P Pause
+          Thermal Simulation • Esc / P Pause
         </div>
       </footer>
     </div>

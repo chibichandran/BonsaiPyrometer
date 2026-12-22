@@ -1,6 +1,6 @@
 export const GAME_TITLE = 'Bonsai Pyrometer';
-export const GAME_VERSION = '0.8.0';
-export const GAME_PHASE = 'Phase 8';
+export const GAME_VERSION = '0.9.0';
+export const GAME_PHASE = 'Phase 9';
 
 export const CANVAS_WIDTH = 1280;
 export const CANVAS_HEIGHT = 720;

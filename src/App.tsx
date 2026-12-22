@@ -20,6 +20,7 @@ import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
 import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
+import { ProductionEngine, type ProductionSnapshot } from '@/production/ProductionEngine';
 import type {
   KilnThermalSnapshot,
   SensorSnapshot,
@@ -66,6 +67,9 @@ export function App() {
   });
   const [filamentHud, setFilamentHud] = useState<FilamentHudSnapshot>(() =>
     new FilamentEngine().getHudSnapshot(),
+  );
+  const [productionHud, setProductionHud] = useState<ProductionSnapshot>(() =>
+    new ProductionEngine(20, 20).getSnapshot(),
   );
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const settingsRef = useRef<GameSettings>(DEFAULT_SETTINGS);
@@ -137,6 +141,7 @@ export function App() {
         onThermalHudChange: (kilnA, kilnB, sensor) =>
           setThermalHud({ kilnA, kilnB, sensor }),
         onFilamentHudChange: (status) => setFilamentHud(status),
+        onProductionHudChange: (status) => setProductionHud(status),
         onGameOver: (reason) => {
           engine.pause();
           setGameOverReason(reason);
@@ -346,6 +351,7 @@ export function App() {
               kilnB={thermalHud.kilnB}
               sensor={thermalHud.sensor}
               filamentHud={filamentHud}
+              productionHud={productionHud}
               contextText={
                 inspectionInfo
                   ? `Inspecting: ${inspectionInfo.title}`

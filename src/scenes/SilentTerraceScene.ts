@@ -10,6 +10,7 @@ import { PyrometerController } from '@/pyrometer/PyrometerController';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
 import { CoreIntegrityModel } from '@/thermal/CoreIntegrityModel';
+import { ProductionEngine, type ProductionSnapshot } from '@/production/ProductionEngine';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
 import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import { FilamentConnectionRenderer } from '@/rendering/FilamentConnectionRenderer';
@@ -41,6 +42,7 @@ export interface TerraceCallbacks {
     sensor: SensorSnapshot,
   ) => void;
   onFilamentHudChange: (status: FilamentHudSnapshot) => void;
+  onProductionHudChange: (status: ProductionSnapshot) => void;
   onGameOver: (reason: string) => void;
 }
 
@@ -66,6 +68,7 @@ export class SilentTerraceScene extends BaseScene {
   private readonly coreA = new CoreIntegrityModel('core-a', 'kiln-a');
   private readonly coreB = new CoreIntegrityModel('core-b', 'kiln-b');
   private readonly filaments = new FilamentEngine();
+  private readonly production = new ProductionEngine(20, 20, ['kiln-a', 'kiln-b']);
   private gameOverTriggered = false;
   private readonly isReducedMotion: () => boolean;
   private readonly getDisplaySettings: () => DisplaySettings;
@@ -106,11 +109,13 @@ export class SilentTerraceScene extends BaseScene {
     this.coreA.reset();
     this.coreB.reset();
     this.filaments.reset();
+    this.production.reset();
     this.gameOverTriggered = false;
     this.emitContextText('Move to a red filament and press Enter to dock.');
     this.emitPyrometerHud(this.pyrometer.getHudStatus());
     this.emitThermalHud();
     this.callbacks.onFilamentHudChange(this.filaments.getHudSnapshot());
+    this.callbacks.onProductionHudChange(this.production.getSnapshot());
   }
 
   public override exit(): void {
@@ -225,6 +230,13 @@ export class SilentTerraceScene extends BaseScene {
 
     const snapA = this.thermal.getKilnSnapshot('kiln-a');
     const snapB = this.thermal.getKilnSnapshot('kiln-b');
+    if (snapA && snapB) {
+      this.production.update(
+        dt,
+        { 'kiln-a': snapA.coreTemperature, 'kiln-b': snapB.coreTemperature },
+        true,
+      );
+    }
     if (!this.gameOverTriggered && snapA && snapB) {
       if (this.coreA.update(dt, snapA.coreTemperature)) {
         this.gameOverTriggered = true;
@@ -240,6 +252,7 @@ export class SilentTerraceScene extends BaseScene {
       this.hudSyncTimer = 0;
       this.emitThermalHud();
       this.callbacks.onFilamentHudChange(this.filaments.getHudSnapshot());
+      this.callbacks.onProductionHudChange(this.production.getSnapshot());
     }
 
     this.updateContextText();

@@ -3,4 +3,5 @@
 | Phase | Version | Status | Notes |
 | :--- | :--- | :--- | :--- |
 | Phase 1–7 | v0.1.0–v0.7.0 | Completed | Engine, Menu, Terrace, Input, Pyrometer, Thermal, Filaments |
-| Phase 8 | v0.8.0 | In Progress | Core Integrity & Meltdown Mechanics |
+| Phase 8 | v0.8.0 | Completed | Core Integrity & Meltdown Mechanics (`d42e53b`) |
+| Phase 9 | v0.9.0 | In Progress | Supply & Production Pipeline |

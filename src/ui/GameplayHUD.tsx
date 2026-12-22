@@ -2,6 +2,7 @@ import { LEVEL1_PREVIEW_HUD } from '@/config/level1Config';
 import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import type { KilnThermalSnapshot, SensorSnapshot } from '@/thermal/ThermalTypes';
+import type { ProductionSnapshot } from '@/production/ProductionEngine';
 
 interface GameplayHUDProps {
   onPause: () => void;
@@ -11,6 +12,7 @@ interface GameplayHUDProps {
   kilnB: KilnThermalSnapshot;
   sensor: SensorSnapshot;
   filamentHud: FilamentHudSnapshot;
+  productionHud: ProductionSnapshot;
 }
 
 export function GameplayHUD({
@@ -21,6 +23,7 @@ export function GameplayHUD({
   kilnB,
   sensor,
   filamentHud,
+  productionHud,
 }: GameplayHUDProps) {
   const formatTrend = (rate: number) =>
     `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}°C/s`;
@@ -77,7 +80,7 @@ export function GameplayHUD({
           <div className="hud-panel">
             <span className="hud-eyebrow">PRODUCTION</span>
             <strong className="hud-value">
-              {LEVEL1_PREVIEW_HUD.productionCurrent} / {LEVEL1_PREVIEW_HUD.productionTarget}
+              {productionHud.collectedTotal} / {productionHud.targetCount}
             </strong>
           </div>
           <button
@@ -112,10 +115,10 @@ export function GameplayHUD({
 
         <div className="hud-status-counters">
           <span>
-            Supply: {LEVEL1_PREVIEW_HUD.supplyCurrent}/{LEVEL1_PREVIEW_HUD.supplyMax}
+            Supply: {productionHud.remainingSupply}/{productionHud.initialSupply}
           </span>
-          <span>A: {String(LEVEL1_PREVIEW_HUD.chuteACount).padStart(2, '0')}</span>
-          <span>B: {String(LEVEL1_PREVIEW_HUD.chuteBCount).padStart(2, '0')}</span>
+          <span>A: {String(productionHud.chuteACount).padStart(2, '0')}</span>
+          <span>B: {String(productionHud.chuteBCount).padStart(2, '0')}</span>
         </div>
 
         <div className="hud-preview-badge">

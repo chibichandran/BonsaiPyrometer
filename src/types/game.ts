@@ -4,6 +4,7 @@ export type SceneId =
   | 'BootScene'
   | 'MainMenuScene'
   | 'SilentTerraceScene'
+  | 'EntangledGardenScene'
   | 'LevelSelectionScene'
   | 'Level1Scene'
   | 'Level2Scene'

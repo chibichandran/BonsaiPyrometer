@@ -3,6 +3,7 @@ import { GameEngine } from '@/engine/GameEngine';
 import { BootScene } from '@/scenes/BootScene';
 import { MainMenuScene } from '@/scenes/MainMenuScene';
 import { SilentTerraceScene } from '@/scenes/SilentTerraceScene';
+import { EntangledGardenScene } from '@/scenes/EntangledGardenScene';
 import { getInspectionInfo } from '@/interaction/InspectionData';
 import { DEFAULT_SETTINGS, type GameSettings } from '@/types/settings';
 import type { MenuScreen } from '@/types/menu';
@@ -167,9 +168,29 @@ export function App() {
     );
     terraceSceneRef.current = terraceScene;
 
+    const level2Scene = new EntangledGardenScene(
+      () => engine.isReducedMotion(),
+      () => settingsRef.current.display,
+      {
+        getInputSnapshot: () => engine.getInputSnapshot(),
+        onGameOver: (reason) => {
+          engine.pause();
+          setGameOverReason(reason);
+        },
+        onLevel2Victory: (score) => {
+          engine.pause();
+          const save = loadFromStorage();
+          save.level2BestScore = Math.max(save.level2BestScore, score.total);
+          save.lastSavedAt = new Date().toISOString();
+          saveToStorage(save);
+        },
+      },
+    );
+
     engine.registerScene(bootScene);
     engine.registerScene(mainMenuScene);
     engine.registerScene(terraceScene);
+    engine.registerScene(level2Scene);
     engine.start('BootScene');
 
     return () => {
@@ -250,6 +271,13 @@ export function App() {
     setInspectingId(null);
     setThermalControlKilnId(null);
     engineRef.current?.start('SilentTerraceScene');
+    setPreviewState('active');
+  }, []);
+
+  const handleEnterLevel2 = useCallback(() => {
+    setInspectingId(null);
+    setThermalControlKilnId(null);
+    engineRef.current?.start('EntangledGardenScene');
     setPreviewState('active');
   }, []);
 
@@ -336,6 +364,7 @@ export function App() {
                 <LevelSelection
                   onBack={() => setActiveScreen('main')}
                   onEnterPreview={handleEnterPreview}
+                  onEnterLevel2={handleEnterLevel2}
                   level2Unlocked={level2Unlocked}
                 />
               )}

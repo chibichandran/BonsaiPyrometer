@@ -7,12 +7,14 @@ import { Modal } from './components/Modal';
 interface LevelSelectionProps {
   onBack: () => void;
   onEnterPreview: () => void;
+  onEnterLevel2?: () => void;
   level2Unlocked?: boolean;
 }
 
 export function LevelSelection({
   onBack,
   onEnterPreview,
+  onEnterLevel2,
   level2Unlocked = false,
 }: LevelSelectionProps) {
   const [selectedLevel, setSelectedLevel] = useState<LevelInfo | null>(null);
@@ -135,8 +137,13 @@ export function LevelSelection({
                 type="button"
                 className="brass-btn"
                 onClick={() => {
+                  const id = selectedLevel.id;
                   setSelectedLevel(null);
-                  onEnterPreview();
+                  if (id === 'level-2' && onEnterLevel2) {
+                    onEnterLevel2();
+                  } else {
+                    onEnterPreview();
+                  }
                 }}
               >
                 START LEVEL

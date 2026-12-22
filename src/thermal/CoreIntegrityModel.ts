@@ -26,7 +26,7 @@ export class CoreIntegrityModel {
   private health = 100;
   private thermalStress = 0;
   private exposureDuration = 0;
-  private meltdownTimer = 3.0;
+  private meltdownTimer = 6.0;
   private destroyed = false;
 
   constructor(id: string, kilnId: string) {
@@ -38,7 +38,7 @@ export class CoreIntegrityModel {
     this.health = this.maxHealth;
     this.thermalStress = 0;
     this.exposureDuration = 0;
-    this.meltdownTimer = 3.0;
+    this.meltdownTimer = 6.0;
     this.destroyed = false;
   }
 

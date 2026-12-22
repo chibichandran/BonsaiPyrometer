@@ -24,7 +24,7 @@ describe('Phase 8: Core Integrity & Meltdown', () => {
     expect(core.getSnapshot(900).health).toBeLessThan(100);
 
     let destroyed = false;
-    for (let i = 0; i < 60 * 3.2; i++) {
+    for (let i = 0; i < 60 * 6.2; i++) {
       destroyed = core.update(1 / 60, 980);
     }
     expect(destroyed).toBe(true);

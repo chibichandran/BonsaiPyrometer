@@ -32,7 +32,7 @@ export interface ProductionSnapshot {
 export class ProductionEngine {
   private readonly initialSupply: number;
   private readonly targetCount: number;
-  private readonly processingTime = 5.0; // seconds in optimal range
+  private readonly processingTime = 4.0; // seconds in optimal range
   private readonly slots = new Map<string, KilnProductionSlot>();
 
   private remainingSupply: number;

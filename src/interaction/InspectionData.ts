@@ -54,8 +54,8 @@ export function getInspectionInfo(objectId: string): InspectionInfo | null {
       icon: '🧭',
       properties: [
         { label: 'Measurement Range', value: '0–1000°C' },
-        { label: 'Current Mode', value: 'Preview' },
-        { label: 'Calibration Status', value: 'Unavailable' },
+        { label: 'Current Mode', value: 'Active' },
+        { label: 'Calibration Status', value: 'Calibrated' },
         {
           label: 'Connections',
           value: `${SILENT_TERRACE_LAYOUT.pyrometer.socketPositions.length} brass sockets`,

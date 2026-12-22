@@ -23,13 +23,13 @@ export function PreviewPauseMenu({
       <div className="panel-container panel-container--pause">
         <header className="panel-header">
           <div>
-            <p className="panel-eyebrow">ENVIRONMENT PREVIEW</p>
-            <h2 className="panel-title">PAUSED</h2>
+            <p className="panel-eyebrow">BONSAI PYROMETER</p>
+            <h2 className="panel-title">GAME PAUSED</h2>
           </div>
         </header>
 
         <nav className="pause-menu-nav" aria-label="Pause Menu">
-          <MenuButton label="Resume Preview" icon="▶" onClick={onResume} />
+          <MenuButton label="Resume Game" icon="▶" onClick={onResume} />
           <MenuButton label="Settings" icon="⚙" onClick={onOpenSettings} />
           <MenuButton
             label="Return to Level Selection"

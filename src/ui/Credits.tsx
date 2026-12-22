@@ -1,4 +1,4 @@
-import { GAME_PHASE, GAME_VERSION } from '@/config/constants';
+import { GAME_VERSION } from '@/config/constants';
 import { EmblemIcon } from './components/EmblemIcon';
 
 interface CreditsProps {
@@ -34,9 +34,7 @@ export function Credits({ onBack, animateEmblem }: CreditsProps) {
 
           <div className="credits-block">
             <p className="credits-role">Version</p>
-            <p className="credits-list">
-              v{GAME_VERSION} — {GAME_PHASE}
-            </p>
+            <p className="credits-list">v{GAME_VERSION}</p>
           </div>
 
           <button

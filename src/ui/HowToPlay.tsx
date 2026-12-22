@@ -39,7 +39,7 @@ export function HowToPlay({ onBack }: HowToPlayProps) {
       <div className="panel-container panel-container--wide">
         <header className="panel-header">
           <div>
-            <p className="panel-eyebrow">FIELD MANUAL (PLANNED MECHANICS)</p>
+            <p className="panel-eyebrow">FIELD MANUAL</p>
             <h2 className="panel-title">HOW TO PLAY</h2>
           </div>
           <button
@@ -66,10 +66,6 @@ export function HowToPlay({ onBack }: HowToPlayProps) {
           </aside>
 
           <div className="htp-content">
-            <p className="htp-planned-banner">
-              Note: All gameplay mechanics and controls below are planned for
-              Phases 4–16.
-            </p>
 
             {sectionIndex === 0 && (
               <div className="htp-section">

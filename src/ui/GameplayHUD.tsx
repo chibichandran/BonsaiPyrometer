@@ -1,3 +1,4 @@
+import { GAME_VERSION } from '@/config/constants';
 import { LEVEL1_PREVIEW_HUD } from '@/config/level1Config';
 import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
@@ -122,7 +123,7 @@ export function GameplayHUD({
         </div>
 
         <div className="hud-preview-badge">
-          v1.0.0 • Esc / P Pause
+          v{GAME_VERSION} • Esc / P Pause
         </div>
       </footer>
     </div>

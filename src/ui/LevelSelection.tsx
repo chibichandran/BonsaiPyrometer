@@ -109,10 +109,6 @@ export function LevelSelection({
       >
         {selectedLevel && (
           <div className="level-modal-content">
-            <p className="modal-notice">
-              Gameplay is currently under development and will be implemented in
-              upcoming phases.
-            </p>
             <p>
               <strong>Environment:</strong> {selectedLevel.environment}
             </p>

@@ -179,20 +179,25 @@ export class SilentTerraceScene extends BaseScene {
 
     const input = this.callbacks.getInputSnapshot();
 
-    // Update interaction cursor / selection
+    // Update interaction cursor / selection (prioritize dockedId on E)
     const { inspectRequestedId } = this.interaction.update(dt, input);
-    if (inspectRequestedId) {
-      const dockedId = this.pyrometer.getDockedId();
-      if (dockedId && this.filaments.getNode(dockedId)) {
-        this.filaments.selectNode(dockedId, this.thermal);
+    const currentDockedId = this.pyrometer.getDockedId();
+    const effectiveInspectId =
+      isActionActive('inspect', input.pressedKeys) && currentDockedId
+        ? currentDockedId
+        : inspectRequestedId;
+
+    if (effectiveInspectId) {
+      if (currentDockedId && this.filaments.getNode(currentDockedId)) {
+        this.filaments.selectNode(currentDockedId, this.thermal);
         this.callbacks.onFilamentHudChange(this.filaments.getHudSnapshot());
       } else if (
-        (inspectRequestedId === 'kiln-a' || inspectRequestedId === 'kiln-b') &&
-        dockedId === inspectRequestedId
+        (effectiveInspectId === 'kiln-a' || effectiveInspectId === 'kiln-b') &&
+        currentDockedId === effectiveInspectId
       ) {
-        this.callbacks.onThermalControlRequest(inspectRequestedId);
+        this.callbacks.onThermalControlRequest(effectiveInspectId);
       } else {
-        this.callbacks.onInspectRequest(inspectRequestedId);
+        this.callbacks.onInspectRequest(effectiveInspectId);
       }
     }
 

@@ -101,12 +101,12 @@ export class PyrometerRenderer {
     );
     ctx.stroke();
 
-    // Digital readout & LIVE/HOLD indicator
+    // Digital readout & LIVE/HOLD indicator (above dial to avoid docked probe overlap)
     ctx.fillStyle = LEVEL1_PALETTE.warmIvory;
     ctx.font = '600 12px "Consolas", monospace';
     ctx.textAlign = 'center';
     const modeTag = sensor?.isLive ? 'LIVE' : sensor?.isHold ? 'HOLD' : 'IDLE';
-    ctx.fillText(`${displayTemp.toFixed(1)}°C ${modeTag}`, x, y + 40);
+    ctx.fillText(`${displayTemp.toFixed(1)}°C ${modeTag}`, x, y - r - 10);
 
     ctx.restore();
   }

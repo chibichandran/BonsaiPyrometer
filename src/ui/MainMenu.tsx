@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { GAME_PHASE, GAME_VERSION } from '@/config/constants';
+import { GAME_VERSION } from '@/config/constants';
 import type { MenuScreen } from '@/types/menu';
 import { EmblemIcon } from './components/EmblemIcon';
 import { MenuButton } from './components/MenuButton';
@@ -114,9 +114,7 @@ export function MainMenu({
       </div>
 
       <footer className="main-menu-footer">
-        <span className="main-menu-version">
-          v{GAME_VERSION} • {GAME_PHASE}
-        </span>
+        <span className="main-menu-version">v{GAME_VERSION}</span>
         <span className="main-menu-hints">
           ↑↓ Navigate • Enter / Space Select • Esc Back
         </span>

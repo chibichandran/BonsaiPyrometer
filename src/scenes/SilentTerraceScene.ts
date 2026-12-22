@@ -9,6 +9,7 @@ import { InteractionManager } from '@/interaction/InteractionManager';
 import { PyrometerController } from '@/pyrometer/PyrometerController';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
+import { CoreIntegrityModel } from '@/thermal/CoreIntegrityModel';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
 import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import { FilamentConnectionRenderer } from '@/rendering/FilamentConnectionRenderer';
@@ -40,6 +41,7 @@ export interface TerraceCallbacks {
     sensor: SensorSnapshot,
   ) => void;
   onFilamentHudChange: (status: FilamentHudSnapshot) => void;
+  onGameOver: (reason: string) => void;
 }
 
 /**
@@ -61,7 +63,10 @@ export class SilentTerraceScene extends BaseScene {
   private readonly interaction: InteractionManager;
   private readonly pyrometer: PyrometerController;
   private readonly thermal = new ThermalEngine();
+  private readonly coreA = new CoreIntegrityModel('core-a', 'kiln-a');
+  private readonly coreB = new CoreIntegrityModel('core-b', 'kiln-b');
   private readonly filaments = new FilamentEngine();
+  private gameOverTriggered = false;
   private readonly isReducedMotion: () => boolean;
   private readonly getDisplaySettings: () => DisplaySettings;
   private readonly callbacks: TerraceCallbacks;
@@ -98,7 +103,10 @@ export class SilentTerraceScene extends BaseScene {
     this.interaction.resetSession();
     this.pyrometer.reset();
     this.thermal.reset();
+    this.coreA.reset();
+    this.coreB.reset();
     this.filaments.reset();
+    this.gameOverTriggered = false;
     this.emitContextText('Move to a red filament and press Enter to dock.');
     this.emitPyrometerHud(this.pyrometer.getHudStatus());
     this.emitThermalHud();
@@ -109,7 +117,10 @@ export class SilentTerraceScene extends BaseScene {
     this.interaction.resetSession();
     this.pyrometer.reset();
     this.thermal.reset();
+    this.coreA.reset();
+    this.coreB.reset();
     this.filaments.reset();
+    this.gameOverTriggered = false;
   }
 
   public applyThermalCommand(kilnId: string, cmd: ThermalCommand): void {
@@ -211,6 +222,18 @@ export class SilentTerraceScene extends BaseScene {
       dockedId === 'kiln-a' || dockedId === 'kiln-b' ? dockedId : null;
     this.filaments.update(dt, this.thermal);
     this.thermal.update(dt, dockedKilnId);
+
+    const snapA = this.thermal.getKilnSnapshot('kiln-a');
+    const snapB = this.thermal.getKilnSnapshot('kiln-b');
+    if (!this.gameOverTriggered && snapA && snapB) {
+      if (this.coreA.update(dt, snapA.coreTemperature)) {
+        this.gameOverTriggered = true;
+        this.callbacks.onGameOver('Kiln A ceramic core suffered a meltdown.');
+      } else if (this.coreB.update(dt, snapB.coreTemperature)) {
+        this.gameOverTriggered = true;
+        this.callbacks.onGameOver('Kiln B ceramic core suffered a meltdown.');
+      }
+    }
 
     this.hudSyncTimer += dt;
     if (this.hudSyncTimer >= 0.1) {

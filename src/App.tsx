@@ -15,6 +15,7 @@ import { GameplayHUD } from '@/ui/GameplayHUD';
 import { PreviewPauseMenu } from '@/ui/PreviewPauseMenu';
 import { ObjectInspectionPanel } from '@/ui/ObjectInspectionPanel';
 import { ThermalControlPanel } from '@/ui/ThermalControlPanel';
+import { GameOverModal } from '@/ui/GameOverModal';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
@@ -38,6 +39,7 @@ export function App() {
   const [previewState, setPreviewState] = useState<PreviewState>('none');
   const [inspectingId, setInspectingId] = useState<string | null>(null);
   const [thermalControlKilnId, setThermalControlKilnId] = useState<string | null>(null);
+  const [gameOverReason, setGameOverReason] = useState<string | null>(null);
   const [hudContextText, setHudContextText] = useState(
     'WASD / Click to move • H Home • E Inspect',
   );
@@ -135,6 +137,10 @@ export function App() {
         onThermalHudChange: (kilnA, kilnB, sensor) =>
           setThermalHud({ kilnA, kilnB, sensor }),
         onFilamentHudChange: (status) => setFilamentHud(status),
+        onGameOver: (reason) => {
+          engine.pause();
+          setGameOverReason(reason);
+        },
       },
     );
     terraceSceneRef.current = terraceScene;
@@ -186,7 +192,17 @@ export function App() {
         return;
       }
 
-      if (inspectingId !== null || thermalControlKilnId !== null) {
+      if (e.key === 'r' || e.key === 'R') {
+        if (gameOverReason !== null) {
+          e.preventDefault();
+          setGameOverReason(null);
+          engineRef.current?.resume();
+          engineRef.current?.start('SilentTerraceScene');
+          return;
+        }
+      }
+
+      if (inspectingId !== null || thermalControlKilnId !== null || gameOverReason !== null) {
         return;
       }
 
@@ -357,6 +373,19 @@ export function App() {
                   : null
               }
               onClose={() => setThermalControlKilnId(null)}
+            />
+            <GameOverModal
+              isOpen={gameOverReason !== null}
+              reason={gameOverReason ?? ''}
+              onRestart={() => {
+                setGameOverReason(null);
+                engineRef.current?.resume();
+                engineRef.current?.start('SilentTerraceScene');
+              }}
+              onMainMenu={() => {
+                setGameOverReason(null);
+                handleExitPreview('main');
+              }}
             />
             {previewState === 'paused' && (
               <PreviewPauseMenu

@@ -133,7 +133,7 @@ export function LevelSelection({ onBack, onEnterPreview }: LevelSelectionProps) 
                   onEnterPreview();
                 }}
               >
-                ENTER TERRACE PREVIEW
+                START LEVEL
               </button>
             </div>
           </div>

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0] - Phase 4: Game Engine Expansion and Input Controls
+
+### Implemented
+- Added centralized `InputManager`, `KeyboardInput`, `PointerInput`, and `InputBindings` with focus-loss clearing and single-consumption transient states.
+- Added geometric collision utilities (`Geometry.ts`, `HitTest.ts`).
+- Added `InteractionRegistry` (14 selectable objects), `InteractionManager`, `InspectionData`, `TargetCursorRenderer`, `InteractionHighlightRenderer`, `ObjectInspectionPanel`, and contextual `GameplayHUD`.
+- Added `RuntimeState` transition validation and Vitest unit test suite (`npm test`).
+
 ## [0.3.0] - Phase 3: Bonsai Terrace Environment
 
 ### Implemented

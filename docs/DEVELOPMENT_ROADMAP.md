@@ -3,7 +3,7 @@
 - **Phase 1** - Project initialization and architecture *(Completed)*
 - **Phase 2** - Main menu and navigation *(Completed)*
 - **Phase 3** - Bonsai terrace environment *(Completed)*
-- **Phase 4** - Game engine expansion and input controls *(Planned)*
+- **Phase 4** - Game engine expansion and input controls *(Completed)*
 - **Phase 5** - Pyrometer movement and interaction *(Planned)*
 - **Phase 6** - Kiln temperature simulation *(Planned)*
 - **Phase 7** - Filament matching system *(Planned)*

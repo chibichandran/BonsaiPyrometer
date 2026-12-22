@@ -2,9 +2,10 @@ import { LEVEL1_PREVIEW_HUD } from '@/config/level1Config';
 
 interface GameplayHUDProps {
   onPause: () => void;
+  contextText: string;
 }
 
-export function GameplayHUD({ onPause }: GameplayHUDProps) {
+export function GameplayHUD({ onPause, contextText }: GameplayHUDProps) {
   return (
     <div className="hud-overlay" aria-label="Environment Preview HUD">
       {/* Top Bar */}
@@ -57,16 +58,20 @@ export function GameplayHUD({ onPause }: GameplayHUDProps) {
           </span>
         </div>
 
+        <div className="hud-context-pill" aria-live="polite">
+          {contextText}
+        </div>
+
         <div className="hud-status-counters">
           <span>
             Supply: {LEVEL1_PREVIEW_HUD.supplyCurrent}/{LEVEL1_PREVIEW_HUD.supplyMax}
           </span>
-          <span>Output A: {String(LEVEL1_PREVIEW_HUD.chuteACount).padStart(2, '0')}</span>
-          <span>Output B: {String(LEVEL1_PREVIEW_HUD.chuteBCount).padStart(2, '0')}</span>
+          <span>A: {String(LEVEL1_PREVIEW_HUD.chuteACount).padStart(2, '0')}</span>
+          <span>B: {String(LEVEL1_PREVIEW_HUD.chuteBCount).padStart(2, '0')}</span>
         </div>
 
         <div className="hud-preview-badge">
-          {LEVEL1_PREVIEW_HUD.statusText} • Esc / P Pause
+          Interaction Preview • Esc / P Pause
         </div>
       </footer>
     </div>

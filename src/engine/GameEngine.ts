@@ -1,6 +1,8 @@
 import { CanvasManager } from './CanvasManager';
 import { GameLoop } from './GameLoop';
 import { SceneManager } from './SceneManager';
+import { InputManager } from '@/input/InputManager';
+import type { InputContext, InputSnapshot } from '@/input/InputTypes';
 import type { EngineStatus, GameStateSnapshot, IScene, Point2D, SceneId } from '@/types/game';
 
 /**
@@ -11,6 +13,7 @@ export class GameEngine {
   private readonly canvasManager: CanvasManager;
   private readonly sceneManager: SceneManager;
   private readonly loop: GameLoop;
+  private readonly inputManager: InputManager;
   private status: EngineStatus = 'idle';
   private osReducedMotion = false;
   private userReducedMotion: boolean | null = null;
@@ -19,6 +22,9 @@ export class GameEngine {
   constructor(canvas: HTMLCanvasElement, container: HTMLElement) {
     this.canvasManager = new CanvasManager(canvas, container);
     this.sceneManager = new SceneManager();
+    this.inputManager = new InputManager(canvas, (cx, cy) =>
+      this.canvasManager.screenToCanvas(cx, cy),
+    );
     this.loop = new GameLoop({
       onUpdate: (dt) => this.update(dt),
       onRender: () => this.render(),
@@ -77,12 +83,25 @@ export class GameEngine {
     };
   }
 
+  public setInputContext(context: InputContext): void {
+    this.inputManager.setContext(context);
+  }
+
+  public setInputEnabled(enabled: boolean): void {
+    this.inputManager.setEnabled(enabled);
+  }
+
+  public getInputSnapshot(): InputSnapshot {
+    return this.inputManager.getSnapshot();
+  }
+
   public destroy(): void {
     if (this.status === 'destroyed') {
       return;
     }
     this.status = 'destroyed';
     this.loop.stop();
+    this.inputManager.destroy();
     this.sceneManager.destroy();
     this.canvasManager.destroy();
     document.removeEventListener('visibilitychange', this.handleVisibilityChange);
@@ -95,6 +114,7 @@ export class GameEngine {
 
   private update(dt: number): void {
     this.sceneManager.update(dt);
+    this.inputManager.consumeTransient();
   }
 
   private render(): void {

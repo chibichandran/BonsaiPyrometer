@@ -3,6 +3,7 @@ import { GameEngine } from '@/engine/GameEngine';
 import { BootScene } from '@/scenes/BootScene';
 import { MainMenuScene } from '@/scenes/MainMenuScene';
 import { SilentTerraceScene } from '@/scenes/SilentTerraceScene';
+import { getInspectionInfo } from '@/interaction/InspectionData';
 import { DEFAULT_SETTINGS, type GameSettings } from '@/types/settings';
 import type { MenuScreen } from '@/types/menu';
 import { MainMenu } from '@/ui/MainMenu';
@@ -12,6 +13,7 @@ import { SettingsPanel } from '@/ui/SettingsPanel';
 import { Credits } from '@/ui/Credits';
 import { GameplayHUD } from '@/ui/GameplayHUD';
 import { PreviewPauseMenu } from '@/ui/PreviewPauseMenu';
+import { ObjectInspectionPanel } from '@/ui/ObjectInspectionPanel';
 
 type PreviewState = 'none' | 'active' | 'paused' | 'settings';
 
@@ -25,6 +27,10 @@ export function App() {
   const [bootComplete, setBootComplete] = useState(false);
   const [activeScreen, setActiveScreen] = useState<MenuScreen>('main');
   const [previewState, setPreviewState] = useState<PreviewState>('none');
+  const [inspectingId, setInspectingId] = useState<string | null>(null);
+  const [hudContextText, setHudContextText] = useState(
+    'Move the cursor to inspect equipment.',
+  );
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const settingsRef = useRef<GameSettings>(DEFAULT_SETTINGS);
 
@@ -37,6 +43,22 @@ export function App() {
       settings.display.reducedMotion ? true : null,
     );
   }, [settings]);
+
+  // Sync InputManager context with UI state
+  useEffect(() => {
+    const engine = engineRef.current;
+    if (!engine) return;
+
+    if (previewState === 'none') {
+      engine.setInputContext('menu');
+    } else if (inspectingId !== null) {
+      engine.setInputContext('modal');
+    } else if (previewState === 'paused' || previewState === 'settings') {
+      engine.setInputContext('paused');
+    } else {
+      engine.setInputContext('gameplay');
+    }
+  }, [previewState, inspectingId]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -70,6 +92,11 @@ export function App() {
     const terraceScene = new SilentTerraceScene(
       () => engine.isReducedMotion(),
       () => settingsRef.current.display,
+      {
+        getInputSnapshot: () => engine.getInputSnapshot(),
+        onInspectRequest: (id) => setInspectingId(id),
+        onContextTextChange: (text) => setHudContextText(text),
+      },
     );
     terraceSceneRef.current = terraceScene;
 
@@ -120,6 +147,10 @@ export function App() {
         return;
       }
 
+      if (inspectingId !== null) {
+        return;
+      }
+
       if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
         e.preventDefault();
         if (previewState === 'active') {
@@ -136,9 +167,10 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [bootComplete, activeScreen, previewState]);
+  }, [bootComplete, activeScreen, previewState, inspectingId]);
 
   const handleEnterPreview = useCallback(() => {
+    setInspectingId(null);
     engineRef.current?.start('SilentTerraceScene');
     setPreviewState('active');
   }, []);
@@ -154,10 +186,16 @@ export function App() {
   }, []);
 
   const handleExitPreview = useCallback((targetScreen: MenuScreen) => {
+    setInspectingId(null);
     engineRef.current?.resume();
     engineRef.current?.start('MainMenuScene');
     setPreviewState('none');
     setActiveScreen(targetScreen);
+  }, []);
+
+  const handleCloseInspection = useCallback(() => {
+    setInspectingId(null);
+    terraceSceneRef.current?.setInspectingId(null);
   }, []);
 
   const handleApplySettings = useCallback(
@@ -181,6 +219,7 @@ export function App() {
 
   const animateUi =
     !settings.display.reducedMotion && settings.display.ambientAnimations;
+  const inspectionInfo = inspectingId ? getInspectionInfo(inspectingId) : null;
 
   return (
     <main className="game-viewport" ref={containerRef}>
@@ -243,7 +282,18 @@ export function App() {
 
         {bootComplete && previewState !== 'none' && (
           <div className="game-ui-layer">
-            <GameplayHUD onPause={handlePausePreview} />
+            <GameplayHUD
+              onPause={handlePausePreview}
+              contextText={
+                inspectionInfo
+                  ? `Inspecting: ${inspectionInfo.title}`
+                  : hudContextText
+              }
+            />
+            <ObjectInspectionPanel
+              info={inspectionInfo}
+              onClose={handleCloseInspection}
+            />
             {previewState === 'paused' && (
               <PreviewPauseMenu
                 onResume={handleResumePreview}

@@ -9,4 +9,5 @@
 | Phase 11 | v0.11.0 | Completed | Silent Terrace Tutorial & Objective Progression (`d1e9649`) |
 | Phase 12 | v0.12.0 | Completed | Level 1 Completion Scoring & Progression (`9870189`) |
 | Phase 13 | v0.13.0 | Completed | The Entangled Garden Level 2 Environment (`ecd164d`) |
-| Phase 14 | v0.14.0 | Completed | Advanced Multi-Kiln Thermal Interactions |
+| Phase 14 | v0.14.0 | Completed | Advanced Multi-Kiln Thermal Interactions (`64813fd`) |
+| Phase 15 | v0.15.0 | Completed | Dual Output Chute Balancing & Distribution |

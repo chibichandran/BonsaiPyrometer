@@ -7,9 +7,14 @@ import { Modal } from './components/Modal';
 interface LevelSelectionProps {
   onBack: () => void;
   onEnterPreview: () => void;
+  level2Unlocked?: boolean;
 }
 
-export function LevelSelection({ onBack, onEnterPreview }: LevelSelectionProps) {
+export function LevelSelection({
+  onBack,
+  onEnterPreview,
+  level2Unlocked = false,
+}: LevelSelectionProps) {
   const [selectedLevel, setSelectedLevel] = useState<LevelInfo | null>(null);
 
   return (
@@ -31,7 +36,8 @@ export function LevelSelection({ onBack, onEnterPreview }: LevelSelectionProps) 
 
         <div className="level-grid">
           {LEVELS.map((level) => {
-            const isLocked = level.status === 'LOCKED';
+            const isLocked =
+              level.id === 'level-2' ? !level2Unlocked : level.status === 'LOCKED';
             return (
               <article
                 key={level.id}

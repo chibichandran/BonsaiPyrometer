@@ -2,8 +2,8 @@
 
 | Update | Target | Status | Commit |
 | :--- | :--- | :--- | :--- |
-| `v1.0.1` | Level 1 Production, Pruning & Tutorial Integration | In Progress | — |
-| `v1.0.2` | Level 1 Victory, Scoring & Persistent Progression | Pending | — |
+| `v1.0.1` | Level 1 Production, Pruning & Tutorial Integration | Completed | `063f4e4` |
+| `v1.0.2` | Level 1 Victory, Scoring & Persistent Progression | Completed | — |
 | `v1.0.3` | Playable Entangled Garden Level 2 | Pending | — |
 | `v1.0.4` | Audio, Persistent Saves & Achievements | Pending | — |
 | `v1.0.5` | Graphical Refinement & Gameplay Balancing | Pending | — |

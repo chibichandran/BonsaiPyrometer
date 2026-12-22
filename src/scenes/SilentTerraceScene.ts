@@ -13,6 +13,10 @@ import { CoreIntegrityModel } from '@/thermal/CoreIntegrityModel';
 import { ProductionEngine, type ProductionSnapshot } from '@/production/ProductionEngine';
 import { PruningEngine } from '@/pruning/PruningEngine';
 import { TutorialObjectiveTracker } from '@/progression/TutorialObjectives';
+import {
+  calculateLevel1Score,
+  type Level1ScoreBreakdown,
+} from '@/progression/ScoringSystem';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
 import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import { FilamentConnectionRenderer } from '@/rendering/FilamentConnectionRenderer';
@@ -46,6 +50,7 @@ export interface TerraceCallbacks {
   onFilamentHudChange: (status: FilamentHudSnapshot) => void;
   onProductionHudChange: (status: ProductionSnapshot) => void;
   onGameOver: (reason: string) => void;
+  onLevel1Victory: (score: Level1ScoreBreakdown) => void;
 }
 
 /**
@@ -74,6 +79,7 @@ export class SilentTerraceScene extends BaseScene {
   private readonly pruning = new PruningEngine();
   private readonly tutorial = new TutorialObjectiveTracker();
   private gameOverTriggered = false;
+  private victoryTriggered = false;
   private readonly isReducedMotion: () => boolean;
   private readonly getDisplaySettings: () => DisplaySettings;
   private readonly callbacks: TerraceCallbacks;
@@ -118,6 +124,7 @@ export class SilentTerraceScene extends BaseScene {
     this.tutorial.reset();
     this.tutorial.complete('obj-1');
     this.gameOverTriggered = false;
+    this.victoryTriggered = false;
     this.emitContextText('Move to a red filament and press Enter to dock.');
     this.emitPyrometerHud(this.pyrometer.getHudStatus());
     this.emitThermalHud();
@@ -258,6 +265,29 @@ export class SilentTerraceScene extends BaseScene {
         { 'kiln-a': snapA.coreTemperature, 'kiln-b': snapB.coreTemperature },
         true,
       );
+      if (
+        !this.victoryTriggered &&
+        !this.gameOverTriggered &&
+        this.production.getSnapshot().collectedTotal >= 20
+      ) {
+        this.victoryTriggered = true;
+        const avgHealth =
+          (this.coreA.getSnapshot(snapA.coreTemperature).health +
+            this.coreB.getSnapshot(snapB.coreTemperature).health) /
+          2;
+        const acc = this.filaments.getHudSnapshot().stats.accuracyPercent ?? 100;
+        this.callbacks.onLevel1Victory(
+          calculateLevel1Score({
+            optimalTimeRatio: 0.85,
+            accuracyPercent: acc,
+            deliveredCores: 20,
+            targetCores: 20,
+            averageCoreHealth: avgHealth,
+            prunedCount: this.pruning.getPrunedCount(),
+            elapsedSeconds: this.elapsed,
+          }),
+        );
+      }
     }
     if (!this.gameOverTriggered && snapA && snapB) {
       if (this.coreA.update(dt, snapA.coreTemperature)) {

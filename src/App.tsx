@@ -16,6 +16,9 @@ import { PreviewPauseMenu } from '@/ui/PreviewPauseMenu';
 import { ObjectInspectionPanel } from '@/ui/ObjectInspectionPanel';
 import { ThermalControlPanel } from '@/ui/ThermalControlPanel';
 import { GameOverModal } from '@/ui/GameOverModal';
+import { VictoryModal } from '@/ui/VictoryModal';
+import type { Level1ScoreBreakdown } from '@/progression/ScoringSystem';
+import { loadFromStorage, saveToStorage } from '@/storage/SaveManager';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
@@ -41,6 +44,10 @@ export function App() {
   const [inspectingId, setInspectingId] = useState<string | null>(null);
   const [thermalControlKilnId, setThermalControlKilnId] = useState<string | null>(null);
   const [gameOverReason, setGameOverReason] = useState<string | null>(null);
+  const [victoryScore, setVictoryScore] = useState<Level1ScoreBreakdown | null>(null);
+  const [level2Unlocked, setLevel2Unlocked] = useState<boolean>(
+    () => loadFromStorage().unlockedLevel2,
+  );
   const [hudContextText, setHudContextText] = useState(
     'WASD / Click to move • H Home • E Inspect',
   );
@@ -145,6 +152,16 @@ export function App() {
         onGameOver: (reason) => {
           engine.pause();
           setGameOverReason(reason);
+        },
+        onLevel1Victory: (score) => {
+          engine.pause();
+          setVictoryScore(score);
+          setLevel2Unlocked(true);
+          const save = loadFromStorage();
+          save.unlockedLevel2 = true;
+          save.level1BestScore = Math.max(save.level1BestScore, score.total);
+          save.lastSavedAt = new Date().toISOString();
+          saveToStorage(save);
         },
       },
     );
@@ -319,6 +336,7 @@ export function App() {
                 <LevelSelection
                   onBack={() => setActiveScreen('main')}
                   onEnterPreview={handleEnterPreview}
+                  level2Unlocked={level2Unlocked}
                 />
               )}
               {activeScreen === 'how-to-play' && (
@@ -390,6 +408,18 @@ export function App() {
               }}
               onMainMenu={() => {
                 setGameOverReason(null);
+                handleExitPreview('main');
+              }}
+            />
+            <VictoryModal
+              score={victoryScore}
+              onReplay={() => {
+                setVictoryScore(null);
+                engineRef.current?.resume();
+                engineRef.current?.start('SilentTerraceScene');
+              }}
+              onMainMenu={() => {
+                setVictoryScore(null);
                 handleExitPreview('main');
               }}
             />

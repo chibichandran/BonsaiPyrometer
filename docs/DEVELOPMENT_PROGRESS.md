@@ -6,4 +6,5 @@
 | Phase 8 | v0.8.0 | Completed | Core Integrity & Meltdown Mechanics (`d42e53b`) |
 | Phase 9 | v0.9.0 | Completed | Supply & Production Pipeline (`4a63ae7`) |
 | Phase 10 | v0.10.0 | Completed | Dynamic Branch Growth & Canopy Pruning (`ab13a4b`) |
-| Phase 11 | v0.11.0 | Completed | Silent Terrace Tutorial & Objective Progression |
+| Phase 11 | v0.11.0 | Completed | Silent Terrace Tutorial & Objective Progression (`d1e9649`) |
+| Phase 12 | v0.12.0 | Completed | Level 1 Completion Scoring & Progression |

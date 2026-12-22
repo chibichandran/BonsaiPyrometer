@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0] - Phase 3: Bonsai Terrace Environment
+
+### Implemented
+- Created Level 1 (*The Silent Terrace*) single-screen sunrise environment (`SilentTerraceScene`, `EnvironmentRenderer`, `SilentTerraceLayout`).
+- Implemented layered renderers: `SunriseSkyRenderer`, `MountainRenderer`, `TerraceRenderer`, `TerraceBonsaiRenderer` (Morning Pine & Crimson Maple), `KilnRenderer`, `PyrometerRenderer`, `FilamentRenderer` (A1–A3, B1–B3), `SupplyRenderer` (20/20 cores), `ChuteRenderer` (Chute A & B), and `EnvironmentParticles`.
+- Added `GameplayHUD` and `PreviewPauseMenu` with `ENTER TERRACE PREVIEW` flow from Level 1 details.
+- Added dev-only `DebugOverlay` (`F3` toggle) and `validateLevelEnvironment()` layout validator.
+
 ## [0.2.0] - Phase 2: Main Menu and Navigation
 
 ### Implemented

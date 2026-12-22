@@ -6,9 +6,10 @@ import { Modal } from './components/Modal';
 
 interface LevelSelectionProps {
   onBack: () => void;
+  onEnterPreview: () => void;
 }
 
-export function LevelSelection({ onBack }: LevelSelectionProps) {
+export function LevelSelection({ onBack, onEnterPreview }: LevelSelectionProps) {
   const [selectedLevel, setSelectedLevel] = useState<LevelInfo | null>(null);
 
   return (
@@ -119,10 +120,20 @@ export function LevelSelection({ onBack }: LevelSelectionProps) {
             <div className="modal-footer-actions">
               <button
                 type="button"
-                className="brass-btn"
+                className="brass-btn brass-btn--secondary"
                 onClick={() => setSelectedLevel(null)}
               >
                 Close
+              </button>
+              <button
+                type="button"
+                className="brass-btn"
+                onClick={() => {
+                  setSelectedLevel(null);
+                  onEnterPreview();
+                }}
+              >
+                ENTER TERRACE PREVIEW
               </button>
             </div>
           </div>

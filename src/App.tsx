@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { GameEngine } from '@/engine/GameEngine';
 import { BootScene } from '@/scenes/BootScene';
 import { MainMenuScene } from '@/scenes/MainMenuScene';
+import { SilentTerraceScene } from '@/scenes/SilentTerraceScene';
 import { DEFAULT_SETTINGS, type GameSettings } from '@/types/settings';
 import type { MenuScreen } from '@/types/menu';
 import { MainMenu } from '@/ui/MainMenu';
@@ -9,15 +10,21 @@ import { LevelSelection } from '@/ui/LevelSelection';
 import { HowToPlay } from '@/ui/HowToPlay';
 import { SettingsPanel } from '@/ui/SettingsPanel';
 import { Credits } from '@/ui/Credits';
+import { GameplayHUD } from '@/ui/GameplayHUD';
+import { PreviewPauseMenu } from '@/ui/PreviewPauseMenu';
+
+type PreviewState = 'none' | 'active' | 'paused' | 'settings';
 
 export function App() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<GameEngine | null>(null);
   const bootSceneRef = useRef<BootScene | null>(null);
+  const terraceSceneRef = useRef<SilentTerraceScene | null>(null);
 
   const [bootComplete, setBootComplete] = useState(false);
   const [activeScreen, setActiveScreen] = useState<MenuScreen>('main');
+  const [previewState, setPreviewState] = useState<PreviewState>('none');
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const settingsRef = useRef<GameSettings>(DEFAULT_SETTINGS);
 
@@ -60,22 +67,28 @@ export function App() {
       () => settingsRef.current.display,
     );
 
+    const terraceScene = new SilentTerraceScene(
+      () => engine.isReducedMotion(),
+      () => settingsRef.current.display,
+    );
+    terraceSceneRef.current = terraceScene;
+
     engine.registerScene(bootScene);
     engine.registerScene(mainMenuScene);
+    engine.registerScene(terraceScene);
     engine.start('BootScene');
 
     return () => {
       engine.destroy();
       engineRef.current = null;
       bootSceneRef.current = null;
+      terraceSceneRef.current = null;
     };
   }, []);
 
-  // Boot skip via Enter, Space, or click
+  // Boot skip via Enter or Space
   useEffect(() => {
-    if (bootComplete) {
-      return;
-    }
+    if (bootComplete) return;
 
     const handleKeySkip = (e: KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -88,30 +101,70 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKeySkip);
   }, [bootComplete]);
 
-  // Escape key returns to Main Menu from secondary screens
+  // Menu Escape key & Preview Pause (Escape / P) & Dev Debug (F3)
   useEffect(() => {
-    if (!bootComplete || activeScreen === 'main') {
-      return;
-    }
+    if (!bootComplete) return;
 
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (previewState === 'none') {
+        if (e.key === 'Escape' && activeScreen !== 'main') {
+          e.preventDefault();
+          setActiveScreen('main');
+        }
+        return;
+      }
+
+      if (e.key === 'F3' && import.meta.env.DEV) {
         e.preventDefault();
-        setActiveScreen('main');
+        terraceSceneRef.current?.toggleDebug();
+        return;
+      }
+
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+        e.preventDefault();
+        if (previewState === 'active') {
+          engineRef.current?.pause();
+          setPreviewState('paused');
+        } else if (previewState === 'paused') {
+          engineRef.current?.resume();
+          setPreviewState('active');
+        } else if (previewState === 'settings') {
+          setPreviewState('paused');
+        }
       }
     };
 
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [bootComplete, activeScreen]);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [bootComplete, activeScreen, previewState]);
+
+  const handleEnterPreview = useCallback(() => {
+    engineRef.current?.start('SilentTerraceScene');
+    setPreviewState('active');
+  }, []);
+
+  const handlePausePreview = useCallback(() => {
+    engineRef.current?.pause();
+    setPreviewState('paused');
+  }, []);
+
+  const handleResumePreview = useCallback(() => {
+    engineRef.current?.resume();
+    setPreviewState('active');
+  }, []);
+
+  const handleExitPreview = useCallback((targetScreen: MenuScreen) => {
+    engineRef.current?.resume();
+    engineRef.current?.start('MainMenuScene');
+    setPreviewState('none');
+    setActiveScreen(targetScreen);
+  }, []);
 
   const handleApplySettings = useCallback(
     async (next: GameSettings) => {
       setSettings(next);
 
-      if (!fullscreenSupported) {
-        return;
-      }
+      if (!fullscreenSupported) return;
 
       try {
         if (next.display.fullscreen && !document.fullscreenElement) {
@@ -145,7 +198,7 @@ export function App() {
           aria-label="Bonsai Pyrometer Game Canvas"
         />
 
-        {bootComplete && (
+        {bootComplete && previewState === 'none' && (
           <div className="game-ui-layer">
             <div
               key={activeScreen}
@@ -162,7 +215,10 @@ export function App() {
                 />
               )}
               {activeScreen === 'levels' && (
-                <LevelSelection onBack={() => setActiveScreen('main')} />
+                <LevelSelection
+                  onBack={() => setActiveScreen('main')}
+                  onEnterPreview={handleEnterPreview}
+                />
               )}
               {activeScreen === 'how-to-play' && (
                 <HowToPlay onBack={() => setActiveScreen('main')} />
@@ -182,6 +238,28 @@ export function App() {
                 />
               )}
             </div>
+          </div>
+        )}
+
+        {bootComplete && previewState !== 'none' && (
+          <div className="game-ui-layer">
+            <GameplayHUD onPause={handlePausePreview} />
+            {previewState === 'paused' && (
+              <PreviewPauseMenu
+                onResume={handleResumePreview}
+                onOpenSettings={() => setPreviewState('settings')}
+                onReturnToLevels={() => handleExitPreview('levels')}
+                onReturnToMainMenu={() => handleExitPreview('main')}
+              />
+            )}
+            {previewState === 'settings' && (
+              <SettingsPanel
+                settings={settings}
+                fullscreenSupported={fullscreenSupported}
+                onApply={handleApplySettings}
+                onBack={() => setPreviewState('paused')}
+              />
+            )}
           </div>
         )}
       </div>

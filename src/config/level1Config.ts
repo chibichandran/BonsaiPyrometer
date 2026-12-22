@@ -1,0 +1,31 @@
+export const LEVEL1_PALETTE = {
+  sunriseGold: '#F4C06A',
+  morningPeach: '#E9A77A',
+  paleSky: '#B7D6C1',
+  mountainMist: '#A9BFB0',
+  forestGreen: '#285943',
+  deepJade: '#12372A',
+  leafGreen: '#548C45',
+  mossGreen: '#78954F',
+  stoneGrey: '#77796B',
+  walnutBrown: '#6F4E37',
+  antiqueBrass: '#C4A35A',
+  ceramicTerracotta: '#A65338',
+  kilnOrange: '#E76F32',
+  warmIvory: '#F5E9D3',
+} as const;
+
+export const LEVEL1_PREVIEW_HUD = {
+  levelLabel: 'LEVEL 1',
+  levelTitle: 'The Silent Terrace',
+  kilnATemp: 25,
+  kilnBTemp: 25,
+  pyrometerTemp: 25,
+  productionCurrent: 0,
+  productionTarget: 20,
+  supplyCurrent: 20,
+  supplyMax: 20,
+  chuteACount: 0,
+  chuteBCount: 0,
+  statusText: 'Environment Preview',
+} as const;

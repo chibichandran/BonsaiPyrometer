@@ -2,7 +2,7 @@
 
 A browser-based 2D logic, puzzle, and strategy game set inside miniature bonsai terraces.
 
-**Current Phase:** Phase 2 — Main Menu and Navigation (`v0.2.0`)
+**Current Phase:** Phase 3 — Bonsai Terrace Environment (`v0.3.0`)
 
 ## Game Description
 

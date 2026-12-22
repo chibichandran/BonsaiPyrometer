@@ -3,6 +3,7 @@ export type EngineStatus = 'idle' | 'running' | 'paused' | 'destroyed';
 export type SceneId =
   | 'BootScene'
   | 'MainMenuScene'
+  | 'SilentTerraceScene'
   | 'LevelSelectionScene'
   | 'Level1Scene'
   | 'Level2Scene'

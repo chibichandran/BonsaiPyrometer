@@ -122,7 +122,7 @@ export function GameplayHUD({
         </div>
 
         <div className="hud-preview-badge">
-          Filament Matching • Esc / P Pause
+          v1.0.0 • Esc / P Pause
         </div>
       </footer>
     </div>

@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.0] - Phases 8–20: Complete Release Integration
+- **Phase 8 (`v0.8.0`):** Ceramic core integrity & meltdown mechanics (`CoreIntegrityModel`, `GameOverModal`).
+- **Phase 9 (`v0.9.0`):** Ceramic core supply & production pipeline (`ProductionEngine`).
+- **Phase 10 (`v0.10.0`):** Dynamic branch growth & canopy pruning (`PruningEngine`).
+- **Phase 11 (`v0.11.0`):** Level 1 tutorial & 30-objective progression (`TutorialObjectiveTracker`).
+- **Phase 12 (`v0.12.0`):** Level 1 100-point scoring & star ranking (`ScoringSystem`).
+- **Phase 13 (`v0.13.0`):** Level 2 *The Entangled Garden* layout (`EntangledGardenLayout`).
+- **Phase 14 (`v0.14.0`):** Multi-kiln symmetric thermal coupling (`CoupledThermalNetwork`).
+- **Phase 15 (`v0.15.0`):** Dual output chute balancing (`ChuteBalancer`).
+- **Phase 16 (`v0.16.0`):** Level 2 6-minute challenge, victory & scoring (`Level2Manager`).
+- **Phase 17 (`v0.17.0`):** Web Audio API procedural sound system (`AudioEngine`).
+- **Phase 18 (`v0.18.0`):** Versioned localStorage saves & 20 achievements (`SaveManager`, `AchievementManager`).
+- **Phase 19 (`v0.19.0`):** QA report & lint/warning cleanup (`docs/QA_REPORT.md`).
+- **Phase 20 (`v1.0.0`):** Final release integration & documentation.
+
 ## [0.7.0] - Phase 7: Color-Based Filament Matching System
 
 ### Implemented

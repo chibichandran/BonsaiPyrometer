@@ -2,7 +2,7 @@
 
 A browser-based 2D logic, puzzle, and strategy game set inside miniature bonsai terraces.
 
-**Current Phase:** Phase 7 — Color-Based Filament Matching System (`v0.7.0`)
+**Current Version:** `v1.0.0` (Phases 1–20 Complete)
 
 ## Game Description
 

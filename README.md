@@ -2,7 +2,7 @@
 
 A browser-based 2D logic, puzzle, and strategy game set inside miniature bonsai terraces.
 
-**Current Phase:** Phase 4 — Game Engine Expansion and Input Controls (`v0.4.0`)
+**Current Phase:** Phase 5 — Pyrometer Movement and Interaction (`v0.5.0`)
 
 ## Game Description
 

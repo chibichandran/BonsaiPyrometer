@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0] - Phase 5: Pyrometer Movement and Interaction
+
+### Implemented
+- Added `PyrometerController`, `PyrometerConfig`, `PyrometerTypes`, `DockingSystem`, and `MovementCollision`.
+- Implemented `PyrometerProbeRenderer` (54×72 brass/pruning probe), `CopperCableRenderer` (Bezier cable), `DestinationMarkerRenderer`, and `DockingIndicatorRenderer`.
+- Integrated keyboard (`WASD`/Arrows, `Shift` precision, `Enter` dock, `H` home return) and point-and-click movement into `SilentTerraceScene` and `GameplayHUD`.
+- Added Phase 5 Vitest suite (`src/tests/phase5.test.ts`) and `docs/PYROMETER_SYSTEM.md`.
+
 ## [0.4.0] - Phase 4: Game Engine Expansion and Input Controls
 
 ### Implemented

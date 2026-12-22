@@ -1,11 +1,17 @@
 import { LEVEL1_PREVIEW_HUD } from '@/config/level1Config';
+import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 
 interface GameplayHUDProps {
   onPause: () => void;
   contextText: string;
+  pyrometerHud: PyrometerHudStatus;
 }
 
-export function GameplayHUD({ onPause, contextText }: GameplayHUDProps) {
+export function GameplayHUD({
+  onPause,
+  contextText,
+  pyrometerHud,
+}: GameplayHUDProps) {
   return (
     <div className="hud-overlay" aria-label="Environment Preview HUD">
       {/* Top Bar */}
@@ -19,6 +25,13 @@ export function GameplayHUD({ onPause, contextText }: GameplayHUDProps) {
           <div className="hud-panel hud-kiln-pill">
             <span className="hud-eyebrow">KILN A</span>
             <strong className="hud-temp">{LEVEL1_PREVIEW_HUD.kilnATemp}°C</strong>
+          </div>
+          <div className="hud-panel hud-kiln-pill">
+            <span className="hud-eyebrow">PYROMETER</span>
+            <strong className="hud-value">
+              {pyrometerHud.rangeStatus.replace('_', ' ')} • {pyrometerHud.targetName}
+              {pyrometerHud.distancePx !== null ? ` (${pyrometerHud.distancePx}px)` : ''}
+            </strong>
           </div>
           <div className="hud-panel hud-kiln-pill">
             <span className="hud-eyebrow">KILN B</span>
@@ -59,6 +72,7 @@ export function GameplayHUD({ onPause, contextText }: GameplayHUDProps) {
         </div>
 
         <div className="hud-context-pill" aria-live="polite">
+          {pyrometerHud.precisionMode ? '[PRECISION] ' : ''}
           {contextText}
         </div>
 
@@ -71,7 +85,7 @@ export function GameplayHUD({ onPause, contextText }: GameplayHUDProps) {
         </div>
 
         <div className="hud-preview-badge">
-          Interaction Preview • Esc / P Pause
+          Pyrometer Preview • Esc / P Pause
         </div>
       </footer>
     </div>

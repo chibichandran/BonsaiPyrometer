@@ -15,6 +15,8 @@ export type InputAction =
   | 'pause'
   | 'quickKilnA'
   | 'quickKilnB'
+  | 'returnHome'
+  | 'precisionMode'
   | 'toggleDebug'
   // Reserved for future phases
   | 'pruneBranch'

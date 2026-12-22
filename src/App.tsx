@@ -14,6 +14,7 @@ import { Credits } from '@/ui/Credits';
 import { GameplayHUD } from '@/ui/GameplayHUD';
 import { PreviewPauseMenu } from '@/ui/PreviewPauseMenu';
 import { ObjectInspectionPanel } from '@/ui/ObjectInspectionPanel';
+import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 
 type PreviewState = 'none' | 'active' | 'paused' | 'settings';
 
@@ -29,8 +30,17 @@ export function App() {
   const [previewState, setPreviewState] = useState<PreviewState>('none');
   const [inspectingId, setInspectingId] = useState<string | null>(null);
   const [hudContextText, setHudContextText] = useState(
-    'Move the cursor to inspect equipment.',
+    'WASD / Click to move • H Home • E Inspect',
   );
+  const [pyrometerHud, setPyrometerHud] = useState<PyrometerHudStatus>({
+    state: 'AT_HOME',
+    rangeStatus: 'DOCKED',
+    targetName: 'Central Pyrometer',
+    distancePx: 0,
+    precisionMode: false,
+    dockedId: 'central-pyrometer',
+    hint: 'Instrument connected • Right-Click to disengage',
+  });
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
   const settingsRef = useRef<GameSettings>(DEFAULT_SETTINGS);
 
@@ -96,6 +106,7 @@ export function App() {
         getInputSnapshot: () => engine.getInputSnapshot(),
         onInspectRequest: (id) => setInspectingId(id),
         onContextTextChange: (text) => setHudContextText(text),
+        onPyrometerHudChange: (status) => setPyrometerHud(status),
       },
     );
     terraceSceneRef.current = terraceScene;
@@ -284,6 +295,7 @@ export function App() {
           <div className="game-ui-layer">
             <GameplayHUD
               onPause={handlePausePreview}
+              pyrometerHud={pyrometerHud}
               contextText={
                 inspectionInfo
                   ? `Inspecting: ${inspectionInfo.title}`

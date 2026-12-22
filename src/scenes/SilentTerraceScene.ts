@@ -6,8 +6,15 @@ import {
 import { EnvironmentRenderer } from '@/environment/EnvironmentRenderer';
 import { buildSilentTerraceRegistry } from '@/interaction/InteractionRegistry';
 import { InteractionManager } from '@/interaction/InteractionManager';
+import { PyrometerController } from '@/pyrometer/PyrometerController';
+import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { InteractionHighlightRenderer } from '@/rendering/InteractionHighlightRenderer';
 import { TargetCursorRenderer } from '@/rendering/TargetCursorRenderer';
+import { CopperCableRenderer } from '@/rendering/CopperCableRenderer';
+import { PyrometerProbeRenderer } from '@/rendering/PyrometerProbeRenderer';
+import { DestinationMarkerRenderer } from '@/rendering/DestinationMarkerRenderer';
+import { DockingIndicatorRenderer } from '@/rendering/DockingIndicatorRenderer';
+import { isActionActive } from '@/input/InputBindings';
 import type { InputSnapshot } from '@/input/InputTypes';
 import type { DisplaySettings } from '@/types/settings';
 
@@ -15,11 +22,12 @@ export interface TerraceCallbacks {
   getInputSnapshot: () => InputSnapshot;
   onInspectRequest: (objectId: string) => void;
   onContextTextChange: (text: string) => void;
+  onPyrometerHudChange: (status: PyrometerHudStatus) => void;
 }
 
 /**
- * Phase 4 Scene for Level 1 — The Silent Terrace with interactive cursor,
- * object highlighting, selection, and inspection.
+ * Phase 5 Scene for Level 1 — The Silent Terrace with movable handheld
+ * pyrometer probe, copper cable, docking, and interaction range feedback.
  */
 export class SilentTerraceScene extends BaseScene {
   public readonly id = 'SilentTerraceScene' as const;
@@ -27,7 +35,13 @@ export class SilentTerraceScene extends BaseScene {
   private readonly renderer = new EnvironmentRenderer();
   private readonly highlightRenderer = new InteractionHighlightRenderer();
   private readonly cursorRenderer = new TargetCursorRenderer();
+  private readonly cableRenderer = new CopperCableRenderer();
+  private readonly probeRenderer = new PyrometerProbeRenderer();
+  private readonly markerRenderer = new DestinationMarkerRenderer();
+  private readonly dockingRenderer = new DockingIndicatorRenderer();
+
   private readonly interaction: InteractionManager;
+  private readonly pyrometer: PyrometerController;
   private readonly isReducedMotion: () => boolean;
   private readonly getDisplaySettings: () => DisplaySettings;
   private readonly callbacks: TerraceCallbacks;
@@ -35,6 +49,7 @@ export class SilentTerraceScene extends BaseScene {
   private elapsed = 0;
   private showDebug = false;
   private lastContextText = '';
+  private lastHudKey = '';
 
   constructor(
     isReducedMotion: () => boolean,
@@ -46,6 +61,7 @@ export class SilentTerraceScene extends BaseScene {
     this.getDisplaySettings = getDisplaySettings;
     this.callbacks = callbacks;
     this.interaction = new InteractionManager(buildSilentTerraceRegistry());
+    this.pyrometer = new PyrometerController();
 
     if (import.meta.env.DEV) {
       const validation = validateLevelEnvironment(SILENT_TERRACE_LAYOUT);
@@ -58,11 +74,14 @@ export class SilentTerraceScene extends BaseScene {
   public override enter(): void {
     this.elapsed = 0;
     this.interaction.resetSession();
-    this.emitContextText('Move the cursor to inspect equipment.');
+    this.pyrometer.reset();
+    this.emitContextText('WASD / Click to move • H Home • E Inspect');
+    this.emitPyrometerHud(this.pyrometer.getHudStatus());
   }
 
   public override exit(): void {
     this.interaction.resetSession();
+    this.pyrometer.reset();
   }
 
   public setInspectingId(id: string | null): void {
@@ -83,12 +102,47 @@ export class SilentTerraceScene extends BaseScene {
     }
 
     const input = this.callbacks.getInputSnapshot();
+
+    // Update interaction cursor / selection
     const { inspectRequestedId } = this.interaction.update(dt, input);
     if (inspectRequestedId) {
       this.callbacks.onInspectRequest(inspectRequestedId);
     }
 
+    // Left-click in gameplay sets pyrometer destination
+    if (
+      input.enabled &&
+      input.context === 'gameplay' &&
+      input.leftButtonPressed &&
+      input.pointerInsideCanvas
+    ) {
+      const hovered = this.interaction.getHoveredObject();
+      if (hovered) {
+        const anchor = this.pyrometer
+          .getAnchors()
+          .find((a) => a.objectId === hovered.id);
+        this.pyrometer.setDestination(
+          anchor ? anchor.position : hovered.position,
+          hovered.id,
+        );
+      } else {
+        this.pyrometer.setDestination(input.pointerPosition);
+      }
+    }
+
+    // Quick-select Kiln A (1) / Kiln B (2) also targets kiln anchor
+    if (input.enabled && input.context === 'gameplay') {
+      if (isActionActive('quickKilnA', input.pressedKeys)) {
+        this.pyrometer.setTargetById('kiln-a');
+      } else if (isActionActive('quickKilnB', input.pressedKeys)) {
+        this.pyrometer.setTargetById('kiln-b');
+      }
+    }
+
+    this.pyrometer.update(dt, input);
+
     this.updateContextText();
+    this.emitPyrometerHud(this.pyrometer.getHudStatus());
     this.renderer.update(dt, this.elapsed, animate, settings.particles);
   }
 
@@ -109,6 +163,34 @@ export class SilentTerraceScene extends BaseScene {
     const selected = this.interaction.getSelectedObject();
     this.highlightRenderer.render(ctx, hovered, selected);
 
+    const nearest = this.pyrometer.getNearestAnchorInfo();
+    this.dockingRenderer.render(
+      ctx,
+      nearest?.anchor ?? null,
+      nearest?.rangeStatus ?? 'OUT_OF_RANGE',
+    );
+
+    const probePos = this.pyrometer.getPosition();
+    this.markerRenderer.render(
+      ctx,
+      probePos,
+      this.pyrometer.getDestination(),
+      this.elapsed,
+      animate,
+    );
+
+    // Copper cable behind handheld probe
+    this.cableRenderer.render(ctx, probePos);
+
+    this.probeRenderer.render(
+      ctx,
+      probePos,
+      this.pyrometer.getAngle(),
+      this.pyrometer.getState(),
+      this.elapsed,
+      animate,
+    );
+
     this.cursorRenderer.render(
       ctx,
       this.interaction.getCursorPosition(),
@@ -119,14 +201,12 @@ export class SilentTerraceScene extends BaseScene {
   }
 
   private updateContextText(): void {
+    const hud = this.pyrometer.getHudStatus();
     const hovered = this.interaction.getHoveredObject();
-    const selected = this.interaction.getSelectedObject();
-    let text = 'Move the cursor to inspect equipment.';
+    let text = hud.hint;
 
     if (hovered) {
-      text = `${hovered.displayName} • Click Select • E Inspect`;
-    } else if (selected) {
-      text = `Selected: ${selected.displayName} • E Inspect • Right-Click Clear`;
+      text = `${hovered.displayName} • ${hud.hint}`;
     }
 
     this.emitContextText(text);
@@ -136,6 +216,14 @@ export class SilentTerraceScene extends BaseScene {
     if (text !== this.lastContextText) {
       this.lastContextText = text;
       this.callbacks.onContextTextChange(text);
+    }
+  }
+
+  private emitPyrometerHud(status: PyrometerHudStatus): void {
+    const key = `${status.state}|${status.rangeStatus}|${status.targetName}|${status.distancePx}|${status.precisionMode}|${status.dockedId}`;
+    if (key !== this.lastHudKey) {
+      this.lastHudKey = key;
+      this.callbacks.onPyrometerHudChange(status);
     }
   }
 }

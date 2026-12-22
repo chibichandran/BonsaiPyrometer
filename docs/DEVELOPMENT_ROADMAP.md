@@ -4,7 +4,7 @@
 - **Phase 2** - Main menu and navigation *(Completed)*
 - **Phase 3** - Bonsai terrace environment *(Completed)*
 - **Phase 4** - Game engine expansion and input controls *(Completed)*
-- **Phase 5** - Pyrometer movement and interaction *(Planned)*
+- **Phase 5** - Pyrometer movement and interaction *(Completed)*
 - **Phase 6** - Kiln temperature simulation *(Planned)*
 - **Phase 7** - Filament matching system *(Planned)*
 - **Phase 8** - Fragile core and meltdown mechanics *(Planned)*

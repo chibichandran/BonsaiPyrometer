@@ -15,6 +15,9 @@ export const ACTIVE_KEY_BINDINGS: Record<string, InputAction> = {
   KeyP: 'pause',
   Digit1: 'quickKilnA',
   Digit2: 'quickKilnB',
+  KeyH: 'returnHome',
+  ShiftLeft: 'precisionMode',
+  ShiftRight: 'precisionMode',
   F3: 'toggleDebug',
 };
 

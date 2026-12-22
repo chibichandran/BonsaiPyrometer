@@ -1,9 +1,9 @@
-# Bonsai Pyrometer — QA Report (`v0.19.0`)
+# Bonsai Pyrometer — QA Report (`v1.0.6`)
 
 ## 1. Automated Test Summary
 - **Test Runner:** Vitest (`npm.cmd test`)
-- **Test Files:** 15 passed (15)
-- **Tests:** 42 passed (42), 0 failed
+- **Test Files:** 20 passed (20)
+- **Tests:** 47 passed (47), 0 failed
 - **Coverage:** Geometry/HitTest, InputManager, InteractionRegistry (14 objects), PyrometerController, ThermalEngine, FilamentEngine, CoreIntegrityModel, ProductionEngine, PruningEngine, TutorialObjectives, ScoringSystem, EntangledGardenLayout, CoupledThermalNetwork, ChuteBalancer, Level2Manager, AudioEngine, SaveManager, AchievementManager.
 
 ## 2. Static Analysis & Build

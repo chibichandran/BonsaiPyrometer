@@ -11,6 +11,8 @@ import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
 import { ThermalEngine } from '@/thermal/ThermalEngine';
 import { CoreIntegrityModel } from '@/thermal/CoreIntegrityModel';
 import { ProductionEngine, type ProductionSnapshot } from '@/production/ProductionEngine';
+import { PruningEngine } from '@/pruning/PruningEngine';
+import { TutorialObjectiveTracker } from '@/progression/TutorialObjectives';
 import { FilamentEngine } from '@/filaments/FilamentEngine';
 import type { FilamentHudSnapshot } from '@/filaments/FilamentTypes';
 import { FilamentConnectionRenderer } from '@/rendering/FilamentConnectionRenderer';
@@ -69,6 +71,8 @@ export class SilentTerraceScene extends BaseScene {
   private readonly coreB = new CoreIntegrityModel('core-b', 'kiln-b');
   private readonly filaments = new FilamentEngine();
   private readonly production = new ProductionEngine(20, 20, ['kiln-a', 'kiln-b']);
+  private readonly pruning = new PruningEngine();
+  private readonly tutorial = new TutorialObjectiveTracker();
   private gameOverTriggered = false;
   private readonly isReducedMotion: () => boolean;
   private readonly getDisplaySettings: () => DisplaySettings;
@@ -110,6 +114,9 @@ export class SilentTerraceScene extends BaseScene {
     this.coreB.reset();
     this.filaments.reset();
     this.production.reset();
+    this.pruning.reset();
+    this.tutorial.reset();
+    this.tutorial.complete('obj-1');
     this.gameOverTriggered = false;
     this.emitContextText('Move to a red filament and press Enter to dock.');
     this.emitPyrometerHud(this.pyrometer.getHudStatus());
@@ -221,6 +228,21 @@ export class SilentTerraceScene extends BaseScene {
     }
 
     this.pyrometer.update(dt, input);
+    this.pruning.update(dt);
+
+    if (
+      input.enabled &&
+      input.context === 'gameplay' &&
+      input.pressedKeys.has('Space')
+    ) {
+      if (this.pruning.pruneNearest(this.pyrometer.getPosition(), 70)) {
+        this.tutorial.complete('obj-26');
+      }
+    }
+
+    if (this.pyrometer.getSpeed() > 10) {
+      this.tutorial.complete('obj-3');
+    }
 
     const dockedId = this.pyrometer.getDockedId();
     const dockedKilnId =
@@ -278,6 +300,8 @@ export class SilentTerraceScene extends BaseScene {
       this.thermal.getSensorSnapshot(),
       this.filaments.getNodes(),
       this.filaments.getSourceNodeId(),
+      this.production.getSnapshot(),
+      this.pruning.getBranches(),
     );
 
     const hovered = this.interaction.getHoveredObject();

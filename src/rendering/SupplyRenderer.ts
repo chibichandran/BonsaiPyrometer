@@ -6,7 +6,11 @@ import type { SupplyDefinition } from '@/environment/EnvironmentTypes';
  * brass bands, inspection window, and 20 visible ceramic cores.
  */
 export class SupplyRenderer {
-  public render(ctx: CanvasRenderingContext2D, supply: SupplyDefinition): void {
+  public render(
+    ctx: CanvasRenderingContext2D,
+    supply: SupplyDefinition,
+    remainingSupply = supply.initialCount,
+  ): void {
     const { x, y, width, height } = supply.visualBounds;
 
     ctx.save();
@@ -25,8 +29,8 @@ export class SupplyRenderer {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x + 14, y + 26, width - 28, height - 48);
 
-    // 20 visible ceramic cores (2 rows of 10)
-    for (let i = 0; i < supply.initialCount; i++) {
+    // Visible ceramic cores (2 rows of 10)
+    for (let i = 0; i < remainingSupply; i++) {
       const col = i % 10;
       const row = Math.floor(i / 10);
       const cx = x + 26 + col * 16;
@@ -46,7 +50,7 @@ export class SupplyRenderer {
     ctx.font = '600 11px "Consolas", monospace';
     ctx.textAlign = 'center';
     ctx.fillText(
-      `SUPPLY  ${supply.initialCount} / ${supply.capacity}`,
+      `SUPPLY  ${remainingSupply} / ${supply.capacity}`,
       x + width * 0.5,
       y + 17,
     );

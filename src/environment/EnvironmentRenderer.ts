@@ -1,6 +1,8 @@
 import type { LevelEnvironmentDefinition } from './EnvironmentTypes';
 import type { KilnThermalSnapshot, SensorSnapshot } from '@/thermal/ThermalTypes';
 import type { FilamentNodeRuntime } from '@/filaments/FilamentTypes';
+import type { ProductionSnapshot } from '@/production/ProductionEngine';
+import type { BranchNode } from '@/pruning/PruningEngine';
 import { SunriseSkyRenderer } from '@/rendering/SunriseSkyRenderer';
 import { MountainRenderer } from '@/rendering/MountainRenderer';
 import { TerraceRenderer } from '@/rendering/TerraceRenderer';
@@ -47,6 +49,8 @@ export class EnvironmentRenderer {
     sensorSnapshot: SensorSnapshot | null = null,
     filamentRuntime: readonly FilamentNodeRuntime[] = [],
     sourceNodeId: string | null = null,
+    productionSnapshot: ProductionSnapshot | null = null,
+    branches: readonly BranchNode[] = [],
   ): void {
     // Layer 1: Sky
     this.sky.render(ctx, elapsed, animate);
@@ -76,8 +80,27 @@ export class EnvironmentRenderer {
       elapsed,
       animate,
     );
-    this.supply.render(ctx, env.supply);
-    this.chutes.render(ctx, env.chutes);
+    this.supply.render(
+      ctx,
+      env.supply,
+      productionSnapshot?.remainingSupply ?? env.supply.initialCount,
+    );
+    this.chutes.render(
+      ctx,
+      env.chutes,
+      productionSnapshot?.chuteACount ?? 0,
+      productionSnapshot?.chuteBCount ?? 0,
+    );
+    for (const br of branches) {
+      if (br.growthPercent >= 15) {
+        ctx.save();
+        ctx.fillStyle = br.stage === 'Obstructing' ? '#B83232' : '#548C45';
+        ctx.beginPath();
+        ctx.arc(br.anchor.x, br.anchor.y, 6 + (br.growthPercent / 100) * 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
     // Layer 6: Foreground Particles
     if (particlesEnabled) {
       this.particles.render(ctx, elapsed);

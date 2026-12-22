@@ -1,0 +1,10 @@
+# Bonsai Pyrometer — Integration Recovery (`v1.0.1` – `v1.0.6`)
+
+| Update | Target | Status | Commit |
+| :--- | :--- | :--- | :--- |
+| `v1.0.1` | Level 1 Production, Pruning & Tutorial Integration | In Progress | — |
+| `v1.0.2` | Level 1 Victory, Scoring & Persistent Progression | Pending | — |
+| `v1.0.3` | Playable Entangled Garden Level 2 | Pending | — |
+| `v1.0.4` | Audio, Persistent Saves & Achievements | Pending | — |
+| `v1.0.5` | Graphical Refinement & Gameplay Balancing | Pending | — |
+| `v1.0.6` | End-to-End Gameplay Verification & Final QA | Pending | — |

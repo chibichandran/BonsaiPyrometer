@@ -6,7 +6,12 @@ import type { ChuteDefinition } from '@/environment/EnvironmentTypes';
  * brass reinforcement, collection trays, and output counters.
  */
 export class ChuteRenderer {
-  public render(ctx: CanvasRenderingContext2D, chutes: ChuteDefinition[]): void {
+  public render(
+    ctx: CanvasRenderingContext2D,
+    chutes: ChuteDefinition[],
+    chuteACount = 0,
+    chuteBCount = 0,
+  ): void {
     for (const chute of chutes) {
       const { x, y, width, height } = chute.visualBounds;
 
@@ -40,7 +45,8 @@ export class ChuteRenderer {
       ctx.fillStyle = LEVEL1_PALETTE.warmIvory;
       ctx.font = '600 13px "Consolas", monospace';
       ctx.textAlign = 'center';
-      const countStr = String(chute.initialCount).padStart(2, '0');
+      const count = chute.label === 'A' ? chuteACount : chuteBCount;
+      const countStr = String(count).padStart(2, '0');
       ctx.fillText(
         `CHUTE ${chute.label}   ${countStr}`,
         x + width * 0.5,

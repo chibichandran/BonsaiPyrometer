@@ -1,0 +1,22 @@
+# Bonsai Pyrometer — Development Roadmap
+
+- **Phase 1** - Project initialization and architecture *(Completed)*
+- **Phase 2** - Main menu and navigation *(Planned)*
+- **Phase 3** - Bonsai terrace environment *(Planned)*
+- **Phase 4** - Game engine expansion and input controls *(Planned)*
+- **Phase 5** - Pyrometer movement and interaction *(Planned)*
+- **Phase 6** - Kiln temperature simulation *(Planned)*
+- **Phase 7** - Filament matching system *(Planned)*
+- **Phase 8** - Fragile core and meltdown mechanics *(Planned)*
+- **Phase 9** - Supply and production system *(Planned)*
+- **Phase 10** - Branch growth and pruning *(Planned)*
+- **Phase 11** - Level 1 tutorial and objectives *(Planned)*
+- **Phase 12** - Level 1 completion and scoring *(Planned)*
+- **Phase 13** - Level 2 environment and multi-node layout *(Planned)*
+- **Phase 14** - Advanced thermal interactions *(Planned)*
+- **Phase 15** - Dual output chute balancing *(Planned)*
+- **Phase 16** - Level 2 obstacles and completion *(Planned)*
+- **Phase 17** - Sound effects and visual polish *(Planned)*
+- **Phase 18** - Achievements, settings and save system *(Planned)*
+- **Phase 19** - Testing, debugging and optimization *(Planned)*
+- **Phase 20** - Final integration and release-ready build *(Planned)*

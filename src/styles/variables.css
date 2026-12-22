@@ -1,0 +1,23 @@
+:root {
+  /* Color Palette - Japanese Miniature Garden & Antique Brass */
+  --color-midnight-jade: #0b1f1a;
+  --color-deep-forest: #12372a;
+  --color-emerald-green: #2d6a4f;
+  --color-moss-green: #6b8e4e;
+  --color-walnut-brown: #6f4e37;
+  --color-antique-brass: #c4a35a;
+  --color-warm-ivory: #f5e9d3;
+  --color-kiln-orange: #e76f32;
+  --color-crimson-red: #b83232;
+  --color-cherry-blossom: #e8a9b5;
+
+  /* Typography */
+  --font-display: 'Georgia', 'Times New Roman', serif;
+  --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Consolas', 'Courier New', monospace;
+
+  /* Layout */
+  --bg-viewport: var(--color-midnight-jade);
+  --text-primary: var(--color-warm-ivory);
+  --accent-brass: var(--color-antique-brass);
+}

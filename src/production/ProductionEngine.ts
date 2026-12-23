@@ -130,6 +130,12 @@ export class ProductionEngine {
     return true;
   }
 
+  public readSlot(id: string): KilnProductionSlot {
+    const slot = this.slots.get(id);
+    if (!slot) throw new Error('Unknown production kiln ' + id);
+    return { ...slot };
+  }
+
   public getSnapshot(): ProductionSnapshot {
     let activeCores = 0;
     for (const slot of this.slots.values()) {

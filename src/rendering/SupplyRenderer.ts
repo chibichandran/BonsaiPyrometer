@@ -29,16 +29,18 @@ export class SupplyRenderer {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(x + 14, y + 26, width - 28, height - 48);
 
-    // Visible ceramic cores (2 rows of 10)
+    // Scale the grid to the actual reservoir capacity.
+    const dx = (width - 28) / 10;
+    const dy = (height - 48) / Math.ceil(supply.capacity / 10);
     for (let i = 0; i < remainingSupply; i++) {
       const col = i % 10;
       const row = Math.floor(i / 10);
-      const cx = x + 26 + col * 16;
-      const cy = y + 42 + row * 22;
+      const cx = x + 14 + (col + 0.5) * dx;
+      const cy = y + 26 + (row + 0.5) * dy;
 
       ctx.fillStyle = LEVEL1_PALETTE.warmIvory;
       ctx.beginPath();
-      ctx.arc(cx, cy, 5.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy, Math.min(5.5, dx * 0.39, dy * 0.39), 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = LEVEL1_PALETTE.ceramicTerracotta;
       ctx.lineWidth = 1.2;

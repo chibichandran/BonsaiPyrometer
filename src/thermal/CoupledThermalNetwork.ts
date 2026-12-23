@@ -54,10 +54,7 @@ export class CoupledThermalNetwork {
 
     for (const id of ['kiln-a', 'kiln-b', 'kiln-c', 'kiln-d']) {
       if (Math.abs(deltas[id]) > 0.0001) {
-        this.engine.applyCommand(id, {
-          type: 'PRESET',
-          temperature: temps[id] + deltas[id],
-        });
+        this.engine.applyTransferDelta(id, deltas[id]);
       }
     }
   }

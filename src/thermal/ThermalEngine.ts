@@ -29,6 +29,10 @@ export class ThermalEngine {
     this.sensor.reset();
   }
 
+  public applyTransferDelta(kilnId: string, delta: number): void {
+    this.kilns.get(kilnId)?.applyTransferDelta(delta);
+  }
+
   public applyCommand(kilnId: string, cmd: ThermalCommand): void {
     this.kilns.get(kilnId)?.applyCommand(cmd);
   }

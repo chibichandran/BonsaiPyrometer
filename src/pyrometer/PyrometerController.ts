@@ -1,4 +1,9 @@
-import type { Rect, Vector2 } from '@/environment/EnvironmentTypes';
+import type {
+  LevelEnvironmentDefinition,
+  Rect,
+  Vector2,
+} from '@/environment/EnvironmentTypes';
+import { SILENT_TERRACE_LAYOUT } from '@/environment/SilentTerraceLayout';
 import { isActionActive, isActionHeld } from '@/input/InputBindings';
 import type { InputSnapshot } from '@/input/InputTypes';
 import { distanceBetween, normalizeVector } from '@/physics/Geometry';
@@ -26,8 +31,11 @@ export class PyrometerController {
   private precisionMode = false;
   private blocked = false;
 
-  constructor(blockers: readonly Rect[] = []) {
-    this.anchors = buildDockingAnchors();
+  constructor(
+    blockers: readonly Rect[] = [],
+    layout: LevelEnvironmentDefinition = SILENT_TERRACE_LAYOUT,
+  ) {
+    this.anchors = buildDockingAnchors(layout);
     this.blockers = blockers;
   }
 

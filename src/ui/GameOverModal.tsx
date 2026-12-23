@@ -14,7 +14,7 @@ export function GameOverModal({
   onMainMenu,
 }: GameOverModalProps) {
   return (
-    <Modal isOpen={isOpen} title="CORE MELTDOWN — GAME OVER" onClose={onRestart}>
+    <Modal isOpen={isOpen} title={reason.includes('expired') || reason.includes('imbalance') ? 'GAME OVER' : 'CORE MELTDOWN — GAME OVER'} onClose={onRestart}>
       <div className="thermal-panel">
         <p className="thermal-warning-banner" role="alert">
           ☢ {reason}

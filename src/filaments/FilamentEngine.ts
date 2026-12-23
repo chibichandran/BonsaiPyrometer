@@ -1,4 +1,5 @@
 import { SILENT_TERRACE_LAYOUT } from '@/environment/SilentTerraceLayout';
+import type { FilamentNodeDefinition } from '@/environment/EnvironmentTypes';
 import type { ThermalEngine } from '@/thermal/ThermalEngine';
 import { FILAMENT_CONFIG } from './FilamentConfig';
 import { computeStabilizationCommand } from './StabilizationController';
@@ -24,15 +25,22 @@ export class FilamentEngine {
   private feedbackTimer = 0;
 
   private stats: MatchStatistics = this.createEmptyStats();
+  private readonly nodeDefs: FilamentNodeDefinition[];
+  private readonly kilnIds: string[];
 
-  constructor() {
+  constructor(
+    nodeDefs: FilamentNodeDefinition[] = SILENT_TERRACE_LAYOUT.filamentNodes,
+    kilnIds: string[] = ['kiln-a', 'kiln-b'],
+  ) {
+    this.nodeDefs = nodeDefs;
+    this.kilnIds = kilnIds;
     this.initNodes();
     this.initEffects();
   }
 
   private initNodes(): void {
     this.nodes.clear();
-    for (const n of SILENT_TERRACE_LAYOUT.filamentNodes) {
+    for (const n of this.nodeDefs) {
       this.nodes.set(n.id, {
         id: n.id,
         kilnId: n.kilnId,
@@ -48,16 +56,14 @@ export class FilamentEngine {
   }
 
   private initEffects(): void {
-    this.effects.set('kiln-a', {
-      kilnId: 'kiln-a',
-      mode: 'IDLE',
-      remainingSeconds: 0,
-    });
-    this.effects.set('kiln-b', {
-      kilnId: 'kiln-b',
-      mode: 'IDLE',
-      remainingSeconds: 0,
-    });
+    this.effects.clear();
+    for (const id of this.kilnIds) {
+      this.effects.set(id, {
+        kilnId: id,
+        mode: 'IDLE',
+        remainingSeconds: 0,
+      });
+    }
   }
 
   private createEmptyStats(): MatchStatistics {
@@ -95,6 +101,12 @@ export class FilamentEngine {
         this.setFeedback('Connection cancelled.', false);
       }
     }
+  }
+
+  public readEffect(id: string): KilnEffectState {
+    const effect = this.effects.get(id);
+    if (!effect) throw new Error('Unknown filament kiln ' + id);
+    return { ...effect };
   }
 
   public getNodes(): FilamentNodeRuntime[] {

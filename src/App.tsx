@@ -3,7 +3,7 @@ import { GameEngine } from '@/engine/GameEngine';
 import { BootScene } from '@/scenes/BootScene';
 import { MainMenuScene } from '@/scenes/MainMenuScene';
 import { SilentTerraceScene } from '@/scenes/SilentTerraceScene';
-import { EntangledGardenScene } from '@/scenes/EntangledGardenScene';
+import { EntangledGardenScene, type GardenStatus } from '@/scenes/EntangledGardenScene';
 import { getInspectionInfo } from '@/interaction/InspectionData';
 import { DEFAULT_SETTINGS, type GameSettings } from '@/types/settings';
 import type { MenuScreen } from '@/types/menu';
@@ -18,7 +18,9 @@ import { ObjectInspectionPanel } from '@/ui/ObjectInspectionPanel';
 import { ThermalControlPanel } from '@/ui/ThermalControlPanel';
 import { GameOverModal } from '@/ui/GameOverModal';
 import { VictoryModal } from '@/ui/VictoryModal';
+import { Level2VictoryModal } from '@/ui/Level2VictoryModal';
 import type { Level1ScoreBreakdown } from '@/progression/ScoringSystem';
+import type { Level2ScoreBreakdown } from '@/progression/Level2Manager';
 import { loadFromStorage, saveToStorage } from '@/storage/SaveManager';
 import { AudioEngine } from '@/audio/AudioEngine';
 import type { PyrometerHudStatus } from '@/pyrometer/PyrometerTypes';
@@ -48,6 +50,8 @@ export function App() {
   const [thermalControlKilnId, setThermalControlKilnId] = useState<string | null>(null);
   const [gameOverReason, setGameOverReason] = useState<string | null>(null);
   const [victoryScore, setVictoryScore] = useState<Level1ScoreBreakdown | null>(null);
+  const [garden, setGarden] = useState<GardenStatus | null>(null);
+  const [level2VictoryScore, setLevel2VictoryScore] = useState<Level2ScoreBreakdown | null>(null);
   const [level2Unlocked, setLevel2Unlocked] = useState<boolean>(
     () => loadFromStorage().unlockedLevel2,
   );
@@ -185,13 +189,20 @@ export function App() {
           engine.pause();
           setGameOverReason(reason);
         },
+        onGarden: setGarden,
         onLevel2Victory: (score) => {
           engine.pause();
+          setLevel2VictoryScore(score);
           const save = loadFromStorage();
           save.level2BestScore = Math.max(save.level2BestScore, score.total);
           save.lastSavedAt = new Date().toISOString();
           saveToStorage(save);
         },
+        onPyrometerHudChange: (status) => setPyrometerHud(status),
+        onThermalHudChange: (kilnA, kilnB, sensor) =>
+          setThermalHud({ kilnA, kilnB, sensor }),
+        onFilamentHudChange: (status) => setFilamentHud(status),
+        onProductionHudChange: (status) => setProductionHud(status),
       },
     );
 
@@ -248,7 +259,7 @@ export function App() {
           e.preventDefault();
           setGameOverReason(null);
           engineRef.current?.resume();
-          engineRef.current?.start('SilentTerraceScene');
+          engineRef.current?.start(engineRef.current.getSnapshot().currentScene === 'EntangledGardenScene' ? 'EntangledGardenScene' : 'SilentTerraceScene');
           return;
         }
       }
@@ -304,6 +315,7 @@ export function App() {
     setThermalControlKilnId(null);
     engineRef.current?.resume();
     engineRef.current?.start('MainMenuScene');
+    setGarden(null);
     setPreviewState('none');
     setActiveScreen(targetScreen);
   }, []);
@@ -402,6 +414,7 @@ export function App() {
         {bootComplete && previewState !== 'none' && (
           <div className="game-ui-layer">
             <GameplayHUD
+              garden={garden}
               onPause={handlePausePreview}
               pyrometerHud={pyrometerHud}
               kilnA={thermalHud.kilnA}
@@ -443,7 +456,7 @@ export function App() {
               onRestart={() => {
                 setGameOverReason(null);
                 engineRef.current?.resume();
-                engineRef.current?.start('SilentTerraceScene');
+                engineRef.current?.start(engineRef.current.getSnapshot().currentScene === 'EntangledGardenScene' ? 'EntangledGardenScene' : 'SilentTerraceScene');
               }}
               onMainMenu={() => {
                 setGameOverReason(null);
@@ -459,6 +472,18 @@ export function App() {
               }}
               onMainMenu={() => {
                 setVictoryScore(null);
+                handleExitPreview('main');
+              }}
+            />
+            <Level2VictoryModal
+              score={level2VictoryScore}
+              onReplay={() => {
+                setLevel2VictoryScore(null);
+                engineRef.current?.resume();
+                engineRef.current?.start('EntangledGardenScene');
+              }}
+              onMainMenu={() => {
+                setLevel2VictoryScore(null);
                 handleExitPreview('main');
               }}
             />

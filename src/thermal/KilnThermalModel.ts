@@ -48,6 +48,14 @@ export class KilnThermalModel {
     this.warnings.reset();
   }
 
+  public applyTransferDelta(delta: number): void {
+    if (!Number.isFinite(delta) || delta === 0) return;
+    this.temperature = Math.min(
+      Math.max(this.temperature + delta, THERMAL_CONFIG.minTemperature),
+      THERMAL_CONFIG.maxTemperature,
+    );
+  }
+
   public applyCommand(cmd: ThermalCommand): void {
     if (cmd.type === 'HEAT') {
       this.selectedPower = cmd.power;

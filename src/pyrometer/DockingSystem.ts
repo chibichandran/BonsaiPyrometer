@@ -1,18 +1,20 @@
 import { SILENT_TERRACE_LAYOUT } from '@/environment/SilentTerraceLayout';
+import type { LevelEnvironmentDefinition } from '@/environment/EnvironmentTypes';
 import { PYROMETER_CONFIG } from './PyrometerConfig';
 import type { DockingAnchor } from './PyrometerTypes';
 
 /**
- * Builds the docking & interaction anchors for all 9 dockable objects
- * (Kiln A, Kiln B, Central Pyrometer, and 6 Filament Nodes) plus
- * inspectable-only objects.
+ * Builds the docking & interaction anchors dynamically from the active
+ * level layout (Level 1: 2 kilns + 6 nodes; Level 2: 4 kilns + 12 nodes).
  */
-export function buildDockingAnchors(): DockingAnchor[] {
+export function buildDockingAnchors(
+  layout: LevelEnvironmentDefinition = SILENT_TERRACE_LAYOUT,
+): DockingAnchor[] {
   const anchors: DockingAnchor[] = [];
 
   // Central Pyrometer Home Station
   anchors.push({
-    objectId: SILENT_TERRACE_LAYOUT.pyrometer.id,
+    objectId: layout.pyrometer.id,
     label: 'Central Pyrometer',
     position: { ...PYROMETER_CONFIG.homePosition },
     dockable: true,
@@ -20,7 +22,7 @@ export function buildDockingAnchors(): DockingAnchor[] {
   });
 
   // Kilns
-  for (const kiln of SILENT_TERRACE_LAYOUT.kilns) {
+  for (const kiln of layout.kilns) {
     anchors.push({
       objectId: kiln.id,
       label: kiln.name,
@@ -30,8 +32,8 @@ export function buildDockingAnchors(): DockingAnchor[] {
     });
   }
 
-  // Filament Nodes (6)
-  for (const node of SILENT_TERRACE_LAYOUT.filamentNodes) {
+  // Filament Nodes
+  for (const node of layout.filamentNodes) {
     const colorName =
       node.color === 'red' ? 'Red' : node.color === 'blue' ? 'Blue' : 'Yellow';
     anchors.push({
@@ -44,7 +46,7 @@ export function buildDockingAnchors(): DockingAnchor[] {
   }
 
   // Inspectable-only objects
-  for (const bonsai of SILENT_TERRACE_LAYOUT.bonsais) {
+  for (const bonsai of layout.bonsais) {
     anchors.push({
       objectId: bonsai.id,
       label: bonsai.name,
@@ -55,14 +57,14 @@ export function buildDockingAnchors(): DockingAnchor[] {
   }
 
   anchors.push({
-    objectId: SILENT_TERRACE_LAYOUT.supply.id,
+    objectId: layout.supply.id,
     label: 'Supply Reservoir',
-    position: { ...SILENT_TERRACE_LAYOUT.supply.position },
+    position: { ...layout.supply.position },
     dockable: false,
-    previewText: 'SUPPLY RESERVOIR — 20 / 20 Cores',
+    previewText: `SUPPLY RESERVOIR — ${layout.supply.capacity} Cores`,
   });
 
-  for (const chute of SILENT_TERRACE_LAYOUT.chutes) {
+  for (const chute of layout.chutes) {
     anchors.push({
       objectId: chute.id,
       label: `Output Chute ${chute.label}`,

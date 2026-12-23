@@ -41,6 +41,18 @@ export function Level2VictoryModal({
               <span>Matching</span>
               <strong>{score.matchingAccuracy}/15</strong>
             </div>
+            <div className="thermal-stat">
+              <span>Core Preservation</span>
+              <strong>{score.corePreservation}/10</strong>
+            </div>
+            <div className="thermal-stat">
+              <span>Branch Management</span>
+              <strong>{score.branchManagement}/5</strong>
+            </div>
+            <div className="thermal-stat">
+              <span>Time Bonus</span>
+              <strong>{score.remainingTimeBonus}/5</strong>
+            </div>
           </div>
           <div className="modal-footer-actions">
             <button

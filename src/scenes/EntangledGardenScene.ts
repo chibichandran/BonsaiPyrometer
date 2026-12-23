@@ -23,6 +23,7 @@ import { FilamentConnectionRenderer } from '@/rendering/FilamentConnectionRender
 import { SupplyRenderer } from '@/rendering/SupplyRenderer';
 import { ChuteRenderer } from '@/rendering/ChuteRenderer';
 import { PyrometerProbeRenderer } from '@/rendering/PyrometerProbeRenderer';
+import { EntangledGardenRenderer } from '@/rendering/EntangledGardenRenderer';
 import { CopperCableRenderer } from '@/rendering/CopperCableRenderer';
 import { isActionActive } from '@/input/InputBindings';
 import type { InputSnapshot } from '@/input/InputTypes';
@@ -85,6 +86,7 @@ export class EntangledGardenScene extends BaseScene {
   private readonly supplyRenderer = new SupplyRenderer();
   private readonly chuteRenderer = new ChuteRenderer();
   private readonly probeRenderer = new PyrometerProbeRenderer();
+  private readonly gardenRenderer = new EntangledGardenRenderer();
   private readonly cableRenderer = new CopperCableRenderer();
 
   private readonly isReducedMotion: () => boolean;
@@ -121,6 +123,11 @@ export class EntangledGardenScene extends BaseScene {
     this.filaments.reset();
     this.balancer.reset();
     this.production.reset();
+    this.production.update(
+      0,
+      { 'kiln-a': 25, 'kiln-b': 25, 'kiln-c': 25, 'kiln-d': 25 },
+      false,
+    );
     this.pruning.reset();
     this.timer.reset();
     this.pyrometer.reset();
@@ -143,6 +150,14 @@ export class EntangledGardenScene extends BaseScene {
     }
 
     this.pyrometer.update(dt, input);
+    const activeId = this.pyrometer.getDockedId() ?? this.pyrometer.getTargetId();
+    const kilnMap: Record<string, 'kiln-a' | 'kiln-b' | 'kiln-c' | 'kiln-d'> = {
+      'kiln-a': 'kiln-a', A1: 'kiln-a', A2: 'kiln-a', A3: 'kiln-a',
+      'kiln-b': 'kiln-b', B1: 'kiln-b', B2: 'kiln-b', B3: 'kiln-b',
+      'kiln-c': 'kiln-c', C1: 'kiln-c', C2: 'kiln-c', C3: 'kiln-c',
+      'kiln-d': 'kiln-d', D1: 'kiln-d', D2: 'kiln-d', D3: 'kiln-d',
+    };
+    const sensorKilnId = activeId ? (kilnMap[activeId] ?? null) : null;
 
     const docked = this.pyrometer.getDockedId();
     if (input.enabled && input.context === 'gameplay') {
@@ -163,7 +178,7 @@ export class EntangledGardenScene extends BaseScene {
     }
 
     this.filaments.update(dt, this.network.engine);
-    this.network.update(dt, docked);
+    this.network.update(dt, sensorKilnId);
     this.pruning.update(dt);
     this.timer.update(dt, false);
 
@@ -243,9 +258,7 @@ export class EntangledGardenScene extends BaseScene {
     const animate =
       !this.isReducedMotion() && this.getDisplaySettings().ambientAnimations;
 
-    // Moonlit twilight background
-    ctx.fillStyle = '#081822';
-    ctx.fillRect(0, 0, 1280, 720);
+    this.gardenRenderer.render(ctx, this.elapsed, animate);
 
     for (const k of ENTANGLED_GARDEN_LAYOUT.kilns) {
       this.kilnRenderer.render(
